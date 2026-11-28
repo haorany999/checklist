@@ -3224,14 +3224,14 @@
   .tv .tv-sw.tv-sw-s { margin-right: 2px; } .tv .tv-sw.tv-sw-s:last-of-type { margin-right: 5px; }
   .tv-lg-bars { margin-left: auto; }
   .tv .tv-sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; flex: none; }
-  .tv-head, .tv-row { display: grid; grid-template-columns: 96px minmax(140px, 1fr) 44px 118px 64px 96px 68px 100px 78px; gap: 10px; align-items: center; }
+  .tv-head, .tv-row { display: grid; grid-template-columns: 96px minmax(140px, 1fr) min(var(--tw-n, 44px), 44px) min(var(--tw-amt, 118px), 118px) min(var(--tw-pct, 64px), 64px) min(var(--tw-pl, 96px), 96px) min(var(--tw-pp, 68px), 68px) min(var(--tw-dd, 100px), 100px) min(var(--tw-th, 78px), 78px); gap: 10px; align-items: center; }
   .tv-head > span:nth-child(n+3) { text-align: right; } .tv .tv-c { text-align: right; font: 12.5px var(--mono); white-space: nowrap; } .tv .tv-c.c-n { color: var(--text-dim); }
   .tv .m-only, .tv-row .tv-sub { display: none !important; }
   .tv-slv { margin-top: 10px; } .tv-slv .tv-tk .tv-sw { margin-right: 6px; } .tv-slv .tv-tk { font-family: inherit; }
   .tv-subrows { padding: 2px 0 8px 0; } .tv-row.tv-pos { padding: 7px 4px; border-radius: 8px; cursor: pointer; border-bottom: 1px dashed color-mix(in srgb, var(--border) 60%, transparent); }
   .tv-row.tv-pos:hover, .tv-row.tv-pos:focus-visible { background: color-mix(in srgb, var(--accent) 8%, transparent); outline: none; }
   .tv-row.tv-pos .tv-tk { font-weight: 600; font-size: 12px; padding-left: 14px; } .tv-row.tv-pos .tv-tk::after { content: none; } .tv-row.tv-pos .tv-track { height: 9px; }
-  .tv-slv .tv-head, .tv-slv .tv-row { grid-template-columns: 170px minmax(120px, 1fr) 44px 118px 64px 96px 68px 100px 78px; }
+  .tv-slv .tv-head, .tv-slv .tv-row { grid-template-columns: 170px minmax(120px, 1fr) min(var(--tw-n, 44px), 44px) min(var(--tw-amt, 118px), 118px) min(var(--tw-pct, 64px), 64px) min(var(--tw-pl, 96px), 96px) min(var(--tw-pp, 68px), 68px) min(var(--tw-dd, 100px), 100px) min(var(--tw-th, 78px), 78px); }
   .tv-row.tv-pos .tv-tk { white-space: normal; line-height: 1.3; overflow: visible; }
   details.tv-r .tv-row.tv-pos .tv-tk::after { content: none; }
   .slv-ctl { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
@@ -3379,14 +3379,15 @@
   td.lt-on input.lt-in { box-shadow: 0 0 0 1.5px var(--accent); }
   /* v169 · both 构成 views fit the card they sit in (container queries): columns fold away step by step, never past the border */
   .tv { container-type: inline-size; }
+  .tv .tv-num > b, .tv .tv-num > em, .tv .tv-c { white-space: nowrap; }   /* v178 · numbers never wrap, so a fitted column is exactly as wide as its longest number */
   @container (max-width: 960px) {
-    .tv-head, .tv-row { grid-template-columns: 92px minmax(110px, 1fr) 40px 112px 60px 92px 64px 96px; }
-    .tv-slv .tv-head, .tv-slv .tv-row { grid-template-columns: 150px minmax(100px, 1fr) 40px 112px 60px 92px 64px 96px; }
+    .tv-head, .tv-row { grid-template-columns: 92px minmax(110px, 1fr) min(var(--tw-n, 40px), 40px) min(var(--tw-amt, 112px), 112px) min(var(--tw-pct, 60px), 60px) min(var(--tw-pl, 92px), 92px) min(var(--tw-pp, 64px), 64px) min(var(--tw-dd, 96px), 96px); }
+    .tv-slv .tv-head, .tv-slv .tv-row { grid-template-columns: 150px minmax(100px, 1fr) min(var(--tw-n, 40px), 40px) min(var(--tw-amt, 112px), 112px) min(var(--tw-pct, 60px), 60px) min(var(--tw-pl, 92px), 92px) min(var(--tw-pp, 64px), 64px) min(var(--tw-dd, 96px), 96px); }
     .tv .c-th { display: none !important; }
   }
   @container (max-width: 830px) {
-    .tv-head, .tv-row { grid-template-columns: 88px minmax(100px, 1fr) 112px 60px 100px 96px; }
-    .tv-slv .tv-head, .tv-slv .tv-row { grid-template-columns: 140px minmax(90px, 1fr) 112px 60px 100px 96px; }
+    .tv-head, .tv-row { grid-template-columns: 88px minmax(100px, 1fr) min(var(--tw-amt, 112px), 112px) min(var(--tw-pct, 60px), 60px) min(var(--tw-pl, 100px), 100px) min(var(--tw-dd, 96px), 96px); }
+    .tv-slv .tv-head, .tv-slv .tv-row { grid-template-columns: 140px minmax(90px, 1fr) min(var(--tw-amt, 112px), 112px) min(var(--tw-pct, 60px), 60px) min(var(--tw-pl, 100px), 100px) min(var(--tw-dd, 96px), 96px); }
     .tv .c-n, .tv .c-pp { display: none !important; } .tv .m-pp { display: block !important; }
   }
   @container (max-width: 700px) {
@@ -3408,7 +3409,12 @@
   .rk-sw-stock, .pc-stk { background: var(--sl-stk) !important; } .rk-sw-leaps, .pc-leaps { background: var(--sl-leaps) !important; }
   .rk-sw-csp, .pc-csp { background: var(--sl-csp) !important; } .rk-sw-oth, .pc-oth { background: var(--sl-oth) !important; }
   .tkx .rk-seg { box-shadow: inset -1px 0 0 var(--panel); }
-  .pc-bar i { box-shadow: inset -2px 0 0 var(--panel); }
+  .pc-bar i { box-shadow: none; }   /* v176 · the 2px flex gap already separates pieces; the old inset also ate small pieces */
+  /* v176 · any piece that carries a real value stays visible, however small next to the rest */
+  .pc-bar > i:not([style*="width:0%"]):not([style*="width:0.0%"]):not([style*="width:0.00%"]), .tkx .rk-seg:not([style*="width:0%"]):not([style*="width:0.0%"]):not([style*="width:0.00%"]),
+  .rk-decomp-bar > i:not([style*="width:0%"]):not([style*="width:0.0%"]):not([style*="width:0.00%"]), .pnl-share > i:not([style*="width:0%"]):not([style*="width:0.0%"]),
+  .pc-prog > i:not([style*="width:0%"]), .tv .tv-seg { min-width: 3px; }
+  .tv .tv-seg + .tv-seg:not(.tv-loss):not(.tv-gain) { min-width: 5px; }
   .tkx-track { overflow: visible; }
   .tkx-guide { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 1px dashed color-mix(in srgb, var(--text) 55%, transparent); pointer-events: none; }
   .tkx-guide.strong { border-left: 1px solid color-mix(in srgb, var(--fail) 85%, transparent); }
@@ -4183,6 +4189,7 @@
   @media (max-width: 1000px) {
     table.ux-freeze:not(.ux-freeze2) td:first-child > .ux-fc, table.ux-freeze:not(.ux-freeze2) th:first-child > .ux-fc,
     table.ux-freeze2 td:nth-child(2) > .ux-fc, table.ux-freeze2 th:nth-child(2) > .ux-fc { max-width: 160px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .ux-fc .pl-b { display: block; font-size: 11px; font-weight: 500; color: var(--text-dim); margin-top: 1px; }
     .ux-fc::-webkit-scrollbar { display: none; } .ux-fc.ovf:not(.end) { -webkit-mask-image: linear-gradient(90deg, #000 72%, transparent); mask-image: linear-gradient(90deg, #000 72%, transparent); }
   }
   @media (max-width: 700px) {
@@ -6051,8 +6058,9 @@ function _uxTradeBar() { const v = state._view; if (!['roll', 'leapsmgmt'].inclu
 function _uxAfterRender() {
   __glVer++;
   if (_lvFsOn() && (state._view !== 'leapsviz' || !['3d', 'all3d'].includes(__lv.tab))) { document.body.classList.remove('lv-fs'); try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {} const L = document.getElementById('lv-fs-layer'); if (L) { L.innerHTML = ''; L.removeAttribute('style'); } }
-  try { _uxBackLabels(); } catch (e) {} try { _uxTradeBar(); } catch (e) {} try { _uxFresh(); } catch (e) {} try { _uxNewMarks(); } catch (e) {} try { const t = document.querySelector('.rl-tabs'), hd = document.querySelector('.header-sticky, .header'); if (t && hd) t.style.top = Math.round(hd.getBoundingClientRect().height) + 'px'; } catch (e) {} try { _uxLoadingMarks(); } catch (e) {} try { _uxNavTrack(); } catch (e) {} try { _uxFreeze(); } catch (e) {} try { _uxJumpBar(); } catch (e) {} try { _uxTabbar(); } catch (e) {} try { _uxChecklistAids(); } catch (e) {} }
-window.addEventListener('resize', () => { try { _uxTabbar(); } catch (e) {} try { _uxFreeze(); } catch (e) {} });
+  try { _uxBackLabels(); } catch (e) {} try { _uxTradeBar(); } catch (e) {} try { _uxFresh(); } catch (e) {} try { _uxNewMarks(); } catch (e) {} try { const t = document.querySelector('.rl-tabs'), hd = document.querySelector('.header-sticky, .header'); if (t && hd) t.style.top = Math.round(hd.getBoundingClientRect().height) + 'px'; } catch (e) {} try { _uxLoadingMarks(); } catch (e) {} try { _uxNavTrack(); } catch (e) {} try { _uxFreeze(); } catch (e) {} try { _tvFit(); } catch (e) {} try { _uxJumpBar(); } catch (e) {} try { _uxTabbar(); } catch (e) {} try { _uxChecklistAids(); } catch (e) {} }
+window.addEventListener('resize', () => { try { _uxTabbar(); } catch (e) {} try { _uxFreeze(); } catch (e) {} try { _tvFit(); } catch (e) {} });
+try { document.fonts && document.fonts.ready.then(() => { try { _tvFit(); } catch (e) {} }); } catch (e) {}
 function _postRender() {
   requestAnimationFrame(() => {
     try { _uxAfterRender(); } catch (e) {}
@@ -6677,7 +6685,7 @@ function clearSparklineFilters() {
 window.clearSparklineFilters = clearSparklineFilters;
 
 // Bump on every release so it's obvious which file the browser actually loaded
-const APP_BUILD = '2026.10.17-v175';
+const APP_BUILD = '2026.10.17-v178';
 function pickerFooterHTML() {
   const history = getActiveHistory();
 
@@ -18933,13 +18941,29 @@ function _glLabels(S, vp, w, h) {
   if (S.mode === 'all') L.push([pr([0, -1.25, 1.32]), '离到期天数 →', 'ax'], [pr([-1.18, 1.12, -1]), '浮盈 %', 'ax'], [pr([1.18, -1.08, -1]), '安全 (离危险 25%+)', 'tgt'], [pr([1.18, -1.08, 1]), '危险 (已到行权价 / 止损)', 'stop'], [pr([1.32, -1.2, 0]), '离危险 →', 'ax']);
   else L.push([pr([0, -1.25, 1.32]), '离到期天数 →', 'ax'], [pr([-1.18, 1.12, -1]), '浮盈 %', 'ax'], [pr([1.18, -1.08, -1]), '止损', 'stop'], [pr([1.18, -1.08, 1]), '止盈', 'tgt'], [pr([1.32, -1.2, 0]), '价格位置 →', 'ax'],
     [pr([S.X(_rule('lp_exit_days') / 2), -0.99, 0]), '必须退出', 'zone'], [pr([S.X((_rule('lp_exit_days') + _rule('lp_roll_days')) / 2), -0.99, 0]), 'roll 窗口', 'zone']);
-  { const placed = [], items = S.B.map(b => ({ b, p: pr([b.c[0], b.c[1] + b.rad + 0.06, b.c[2]]) })).filter(o => o.p).sort((a, b2) => a.p[1] - b2.p[1]);
-    items.forEach(({ b, p }) => { const t = `${b.r.all ? `<span class="gl-st">${b.r.strat}</span> ` : ''}${esc(b.r.x.ticker)} <em class="${(b.r.pct || 0) >= 0 ? 'up' : 'dn'}">${(b.r.pct || 0) >= 0 ? '+' : ''}${Math.round(b.r.pct || 0)}%</em>`, w = 16 + 7.2 * (b.r.x.ticker.length + String(Math.round(b.r.pct || 0)).length + 2) + (b.r.all ? 8 * String(b.r.strat).length + 18 : 0), hh = 15; let y = p[1];
-      for (let k = 0; k < 6 && placed.some(q => Math.abs(q[0] - p[0]) < w && Math.abs(q[1] - y) < hh); k++) y -= hh;
-      placed.push([p[0], y]); L.push([[p[0], y], t, 'bub']); }); }
+  S.B.map(b => ({ b, p: pr([b.c[0], b.c[1] + b.rad + 0.06, b.c[2]]) })).filter(o => o.p).sort((a, b2) => a.p[1] - b2.p[1])
+    .forEach(({ b, p }) => L.push([p, `${b.r.all ? `<span class="gl-st">${b.r.strat}</span> ` : ''}${esc(b.r.x.ticker)} <em class="${(b.r.pct || 0) >= 0 ? 'up' : 'dn'}">${(b.r.pct || 0) >= 0 ? '+' : ''}${Math.round(b.r.pct || 0)}%</em>`, 'bub']));
   { const fb = __gl && __gl.focus && S.B.find(b => b.r.key === __gl.focus); if (fb) { const c = fb.c, r = fb.r;
       L.push([pr([c[0], -1.04, c[2]]), r.dte != null ? `剩 ${r.dte} 天` : '无到期', 'fv'], [pr([-1.05, c[1], c[2]]), `浮盈 ${(r.pct || 0) >= 0 ? '+' : ''}${(r.pct || 0).toFixed(0)}%`, 'fv'], [pr([c[0], c[1], -1.05]), r.all ? `离危险 ${r.danger != null ? r.danger.toFixed(0) + '%' : '—'}` : `价格位置 ${r.pos != null ? Math.round(r.pos * 100) + '%' : '—'}`, 'fv']); } }
-  box.innerHTML = L.filter(x => x[0]).map(([p, t, c]) => `<span class="gl-l ${c}" style="transform:translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)">${t}</span>`).join('');
+  const M = L.filter(x => x[0]);
+  box.innerHTML = M.map(([p, t, c]) => `<span class="gl-l ${c}" style="transform:translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)">${t}</span>`).join('');
+  _glDeclutter(box, M, w, h);
+}
+// v176 · labels measured after they render, then laid out so none sits on another or runs off the chart:
+// axis titles / zone marks stay put (only kept inside the chart), day ticks that would collide are hidden (0 / 365 / 180 / 90 first), each ticker label tries its spot, then steps up / down
+function _glDeclutter(box, M, W, H) {
+  const els = [...box.children]; if (!els.length) return; const PAD = 3, occ = [], cs = {}, mg = e => { const k = e.className; if (!cs[k]) { const st = getComputedStyle(e); cs[k] = [parseFloat(st.marginLeft) || 0, parseFloat(st.marginTop) || 0]; } return cs[k]; };
+  const it = els.map((e, i) => { const [ml, mt] = mg(e); return { e, c: M[i][2], ax: M[i][0][0], ay: M[i][0][1], ml, mt, w: e.offsetWidth, h: e.offsetHeight, t: e.textContent }; });
+  const hit = r => occ.some(o => r.x < o.x + o.w + PAD && r.x + r.w + PAD > o.x && r.y < o.y + o.h + PAD && r.y + r.h + PAD > o.y);
+  const put = (o, x, y) => { o.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; occ.push({ x: x + o.ml, y: y + o.mt, w: o.w, h: o.h }); };
+  const clampX = o => Math.min(Math.max(o.ax, 2 - o.ml), W - 2 - o.w - o.ml);
+  it.filter(o => o.c !== 'tk' && o.c !== 'bub').forEach(o => put(o, clampX(o), Math.min(Math.max(o.ay, 2 - o.mt), H - 2 - o.h - o.mt)));
+  const pri = t => { const d = parseInt(t, 10); return isNaN(d) ? (/到期/.test(t) ? 2 : 9) : ({ 0: 0, 365: 1, 180: 3, 90: 4, 30: 5, 60: 6, 270: 4, 540: 7, 730: 2 }[d] ?? 8); };
+  it.filter(o => o.c === 'tk').sort((a, b) => pri(a.t) - pri(b.t)).forEach(o => { const x = clampX(o), r = { x: x + o.ml, y: o.ay + o.mt, w: o.w, h: o.h };
+    if (hit(r)) { o.e.style.display = 'none'; return; } put(o, x, o.ay); });
+  it.filter(o => o.c === 'bub').forEach(o => { const x = clampX(o), step = o.h + 2; let best = null;
+    for (const k of [0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5, -6]) { const y = o.ay + k * step; if (y + o.mt < 0 || y + o.mt + o.h > H) continue; if (!hit({ x: x + o.ml, y: y + o.mt, w: o.w, h: o.h })) { best = y; break; } }
+    put(o, x, best == null ? o.ay : best); });
 }
 function _glPick(e) {
   const G = __gl; if (!G || !G.scene) return null; const r = G.cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let best = null, bd = 1e9;
@@ -20259,7 +20283,10 @@ const _qtyCls = q => { q = Math.abs(Number(q) || 0); return q >= 5 ? 'qn5' : q >
 function _posLabelHTML(x, noTk) {   // same text as _posLabel, the "× n" coloured by size
   const L = _posLabel(x), tail = ` × ${x.qty}`, base = x.kind !== 'stock' && L.endsWith(tail) ? L.slice(0, -tail.length) : L;
   const b = noTk && base.startsWith(x.ticker + ' ') ? base.slice(x.ticker.length + 1) : base;
-  return x.kind === 'stock' || base === L ? esc(b) : `${esc(b)} <span class="qn ${_qtyCls(x.qty)}">× ${esc(String(x.qty))}</span>`;
+  if (x.kind === 'stock' || base === L) return esc(b);
+  // v176 · "AVGO 400C" | "1/21/28 × 1" — on a phone the pinned first column stacks them, so expiry and count are never hidden behind a sideways scroll
+  const tk = b.split(' '), cut = noTk ? 1 : 2, q = `<span class="qn ${_qtyCls(x.qty)}">× ${esc(String(x.qty))}</span>`;
+  return tk.length > cut ? `<span class="pl-a">${esc(tk.slice(0, cut).join(' '))}</span> <span class="pl-b">${esc(tk.slice(cut).join(' '))} ${q}</span>` : `${esc(b)} ${q}`;
 }
 // sleeves share one palette with 策略构成 / LEAPS / CSP everywhere (pc-* classes)
 const TV_SLV = [['正股', 'pc-stk', x => x.kind === 'stock'], ['LEAPS', 'pc-leaps', x => x.kind === 'leaps'], ['CSP', 'pc-csp', x => x.kind === 'short_put'], ['其他期权', 'pc-oth', x => x.kind === 'long_call' || x.kind === 'long_put']];
@@ -20297,12 +20324,29 @@ const SLV_ROWS = [['csp', 'CSP', 'pc-csp', x => x.kind === 'short_put'], ['stk',
 const SLV_VIEW_KEY = 'pretrade_slv_view';
 let __slvView = (() => { try { return localStorage.getItem(SLV_VIEW_KEY) || 'bar'; } catch (e) { return 'bar'; } })();
 window.slvView = v => { __slvView = v === 'table' ? 'table' : 'bar'; try { localStorage.setItem(SLV_VIEW_KEY, __slvView); } catch (e) {} const y = window.scrollY; render(); window.scrollTo(0, y); };
+// v178 · 构成 views on wider screens: each number column is as wide as its longest number (never wider than its old fixed width — CSS min() caps it), the bar gets the rest.
+// Measured at the old widths (vars cleared first) so a fitted column never feeds back into a smaller one; phone layouts don't use these vars.
+const TV_FIT = { n: '.c-n', amt: '.tv-amt, .h-amt', pct: '.c-pct', pl: '.tv-pl, .h-pl', pp: '.c-pp', dd: '.c-dd', th: '.c-th' };
+function _tvFit() {
+  document.querySelectorAll('.tv').forEach(tv => {
+    if (!tv.offsetParent) return;
+    Object.keys(TV_FIT).forEach(k => tv.style.removeProperty('--tw-' + k));
+    const W = {};
+    for (const [k, sel] of Object.entries(TV_FIT)) {
+      let w = 0; tv.querySelectorAll(`:is(.tv-head, .tv-row) > :is(${sel})`).forEach(cell => { if (!cell.offsetParent) return; const rg = document.createRange(); rg.selectNodeContents(cell); const r = rg.getBoundingClientRect(); if (r.width > w) w = r.width; });
+      if (w > 0) W[k] = Math.ceil(w + 10);
+    }
+    for (const [k, w] of Object.entries(W)) tv.style.setProperty('--tw-' + k, w + 'px');
+  });
+}
 function _slvBarHTML(c) {
   const pos = c.pos || [], nav = c.nav || 0, pf = getPortfolio(), MV = __tvSort !== 'inv', sum = (a, f) => a.reduce((s, x) => s + (f(x) || 0), 0);
   const cash = pf.cash || 0, swv = pf.swvxx || 0, cspN = sum(pos.filter(x => x.kind === 'short_put'), x => x.exposure), free = cash + swv - cspN;
   const rows = SLV_ROWS.map(([k, l, cls, f]) => { const P = pos.filter(f); return { k, l, cls, P, inv: sum(P, _paInv), pnl: sum(P, _posPnl), dd: sum(P, x => _hrExp(x).v), th: sum(P, _posTheta), est: P.some(x => _hrExp(x).est && x.kind !== 'stock') }; }).filter(r => r.P.length);
   const den = Math.max(...rows.map(r => Math.max(r.inv, r.inv + r.pnl, Math.abs(r.pnl))), Math.abs(free), 1) * 1.04, W = v => (Math.max(0, v) / den * 100).toFixed(2) + '%';
-  const sub = (r, x) => { const go = x.kind === 'stock' ? `tvGoStock('${esc(x.ticker)}')` : `tvGo(${pos.indexOf(x)})`, inv = _paInv(x), pnl = _posPnl(x) || 0, e = _hrExp(x);
+  // v178 · positions inside a strategy use the group's own scale (its biggest position fills the bar), so single contracts read as bars, not dots
+  const lscale = P => { const d = Math.max(...P.map(x => { const i = _paInv(x), p = _posPnl(x) || 0; return Math.max(i, i + p, Math.abs(p)); }), 1) * 1.04; return v => (Math.max(0, v) / d * 100).toFixed(2) + '%'; };
+  const sub = (r, x, W) => { const go = x.kind === 'stock' ? `tvGoStock('${esc(x.ticker)}')` : `tvGo(${pos.indexOf(x)})`, inv = _paInv(x), pnl = _posPnl(x) || 0, e = _hrExp(x);
     const name = x.kind === 'stock' ? `${esc(x.ticker)} <span class="rk-quiet">${Math.round(Number(x.qty) || 0)} 股</span>` : _posLabelHTML(x);
     return `<div class="tv-row tv-pos" role="button" tabindex="0" onclick="${go}" onkeydown="if(event.key==='Enter')${go}">${_paCells({ name, bar: _paBarHTML([[r.cls, inv]], inv, pnl, W), n: '', inv, pnl, dd: e.v, est: e.est && x.kind !== 'stock', th: x.kind === 'stock' ? null : _posTheta(x), nav, mv: MV })}</div>`; };
   return `<div class="tv tv-slv">
@@ -20310,14 +20354,14 @@ function _slvBarHTML(c) {
     ${_paHead('策略', MV ? '现值' : '投入')}
     ${rows.map(r => { const P = r.P.slice().sort((a, b) => Math.abs(_posPnl(b) || 0) - Math.abs(_posPnl(a) || 0) || _paInv(b) - _paInv(a)), key = 'slv:' + r.k;
       return `<details class="tv-r" id="slv-${r.k}" data-k="${key}" ontoggle="tvTog(this)"${__tvOpen.has(key) ? ' open' : ''}><summary class="tv-row">${_paCells({ name: `<i class="tv-sw ${r.cls}"></i>${r.l}`, bar: _paBarHTML([[r.cls, r.inv]], r.inv, r.pnl, W), n: r.P.length, inv: r.inv, pnl: r.pnl, dd: r.dd, est: r.est, th: r.k === 'stk' ? null : r.th, nav, mv: MV })}</summary>
-        <div class="tv-body tv-subrows">${P.map(x => sub(r, x)).join('')}</div></details>`; }).join('')}
+        <div class="tv-body tv-subrows tv-local">${(Wl => P.map(x => sub(r, x, Wl)).join(''))(lscale(P))}</div></details>`; }).join('')}
     ${_paFreeRow('slv:free', free, cash, swv, cspN, nav, W, '', __tvOpen)}
   </div>`;
 }
 let __tvSort = 'mv';   // v165 · which amount the table shows (and orders by): 现值 = 投入 + 浮盈, or 投入
 const __tvOpen = new Set();
 window.tvSort = k => { __tvSort = k; const y = window.scrollY; render(); window.scrollTo(0, y); };   // both 构成 views follow
-window.tvTog = el => { const k = el.dataset.k; if (!k) return; el.open ? __tvOpen.add(k) : __tvOpen.delete(k); if (el.open) setTimeout(() => { try { _uxFreeze(); } catch (e) {} }, 0); };
+window.tvTog = el => { const k = el.dataset.k; if (!k) return; el.open ? __tvOpen.add(k) : __tvOpen.delete(k); setTimeout(() => { if (el.open) try { _uxFreeze(); } catch (e) {} try { _tvFit(); } catch (e) {} }, 0); };
 function _tvFlash(el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.remove('hr-flash'); void el.offsetWidth; el.classList.add('hr-flash'); }
 window.tvGo = i => { const el = document.querySelector(`.pos-page tr[data-pi="${i}"]`); if (el) _tvFlash(el); else openOptionLab(i); };
 window.tvGoStock = t => { const el = [...document.querySelectorAll('.pos-page tr[data-st]')].find(r => r.dataset.st === t); if (el) _tvFlash(el); else showStock(t); };
@@ -20598,7 +20642,7 @@ function _pnlWaterfallSVG(items, total) {
   const lo = Math.min(0, ...segs.map(s => Math.min(s.a, s.b)), total), hi = Math.max(0, ...segs.map(s => Math.max(s.a, s.b)), total), span = hi - lo || 1;
   const Y = v => T + (hi - v) / span * (H - T - B);
   const share = v => total && Math.abs(total) > 0.5 ? ` · 占合计 ${(v / total * 100).toFixed(0)}%` : '';
-  const bars = segs.map((s, i) => { const y1 = Y(Math.max(s.a, s.b)), h = Math.max(1, Math.abs(Y(s.a) - Y(s.b))), up = s.v >= 0;
+  const bars = segs.map((s, i) => { const y1 = Y(Math.max(s.a, s.b)), h = Math.max(2.5, Math.abs(Y(s.a) - Y(s.b))), up = s.v >= 0;
     const tip = `${s.label} ${_fmtSigned(s.v)}${share(s.v)}${s.n ? ` · ${s.n} 个仓位` : ''}`;
     return `<g class="wf-bar" ${s.key ? `role="button" tabindex="0" aria-label="${esc(tip)}" onclick="pnlJump('${esc(s.key)}')" onkeydown="if(event.key==='Enter')pnlJump('${esc(s.key)}')"` : ''}>
       <rect x="${(X(i) - slot / 2).toFixed(1)}" y="${T - 14}" width="${slot.toFixed(1)}" height="${(H - T + 14).toFixed(1)}" class="wf-hit"/>
@@ -20607,7 +20651,7 @@ function _pnlWaterfallSVG(items, total) {
       <text x="${X(i).toFixed(1)}" y="${(up ? y1 - 6 : y1 + h + 13).toFixed(1)}" text-anchor="middle" class="rk-ch-lab wf-val ${Math.abs(s.v) < 0.5 ? '' : up ? 'rk-t-safe' : 'rk-t-danger'}">${esc(money(s.v))}</text>
       ${s.sw ? `<rect x="${(X(i) - Math.min(14, bw / 2)).toFixed(1)}" y="${H - 27}" width="${Math.min(28, bw).toFixed(1)}" height="4" rx="2" class="wf-sw ${s.sw}"/>` : ''}
       <text x="${X(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" class="rk-ch-lab wf-lab">${esc(short(s.label))}</text></g>`; }).join('');
-  const ti = segs.length, ty = Y(Math.max(0, total)), th = Math.max(1, Math.abs(Y(0) - Y(total)));
+  const ti = segs.length, ty = Y(Math.max(0, total)), th = Math.max(2.5, Math.abs(Y(0) - Y(total)));
   const tot = `<g class="wf-bar"><rect x="${(X(ti) - bw / 2).toFixed(1)}" y="${ty.toFixed(1)}" width="${bw.toFixed(1)}" height="${th.toFixed(1)}" rx="2" class="wf-tot ${total >= 0 ? 'pos' : 'neg'}"><title>合计 ${_fmtSigned(total)}</title></rect>
     <text x="${X(ti).toFixed(1)}" y="${(total >= 0 ? ty - 6 : ty + th + 13).toFixed(1)}" text-anchor="middle" class="rk-ch-lab wf-val ${total >= 0 ? 'rk-t-safe' : 'rk-t-danger'}">${esc(money(total))}</text>
     <text x="${X(ti).toFixed(1)}" y="${H - 8}" text-anchor="middle" class="rk-ch-lab wf-totlab">合计</text></g>`;
@@ -20618,7 +20662,7 @@ function _pnlWaterfallRowsSVG(items, total, W) {
   let run = 0; const segs = items.map(it => { const a = run; run += it.v; return { ...it, a, b: run }; });
   const lo = Math.min(0, ...segs.map(s => Math.min(s.a, s.b)), total), hi = Math.max(0, ...segs.map(s => Math.max(s.a, s.b)), total), span = hi - lo || 1;
   const Xv = v => x0 + (v - lo) / span * (x1 - x0), share = v => total && Math.abs(total) > 0.5 ? ` · 占合计 ${(v / total * 100).toFixed(0)}%` : '';
-  const rows = segs.map((s, i) => { const y = T + i * rh, xa = Xv(Math.min(s.a, s.b)), w = Math.max(1.5, Math.abs(Xv(s.b) - Xv(s.a))), up = s.v >= 0, tip = `${s.label} ${_fmtSigned(s.v)}${share(s.v)}${s.n ? ` · ${s.n} 个仓位` : ''}`;
+  const rows = segs.map((s, i) => { const y = T + i * rh, xa = Xv(Math.min(s.a, s.b)), w = Math.max(2.5, Math.abs(Xv(s.b) - Xv(s.a))), up = s.v >= 0, tip = `${s.label} ${_fmtSigned(s.v)}${share(s.v)}${s.n ? ` · ${s.n} 个仓位` : ''}`;
     return `<g class="wf-bar" ${s.key ? `role="button" tabindex="0" aria-label="${esc(tip)}" onclick="pnlJump('${esc(s.key)}')" onkeydown="if(event.key==='Enter')pnlJump('${esc(s.key)}')"` : ''}>
       <rect x="0" y="${y}" width="${W}" height="${rh}" class="wf-hit"/>
       ${s.sw ? `<rect x="2" y="${y + rh / 2 - 5}" width="4" height="10" rx="2" class="wf-sw ${s.sw}"/>` : ''}
