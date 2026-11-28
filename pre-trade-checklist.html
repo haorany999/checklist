@@ -3379,6 +3379,8 @@
   td.lt-on input.lt-in { box-shadow: 0 0 0 1.5px var(--accent); }
   /* v169 · both 构成 views fit the card they sit in (container queries): columns fold away step by step, never past the border */
   .tv { container-type: inline-size; }
+  .tv-head > .tv-sk { cursor: pointer; user-select: none; border-radius: 4px; transition: color .12s; } .tv-head > .tv-sk:hover, .tv-head > .tv-sk:focus-visible { color: var(--text); outline: none; }
+  .tv-head > .tv-sk.on { color: var(--accent); } .tv-head .tv-ar { font-style: normal; font-size: 8px; margin-left: 3px; vertical-align: 1px; }
   .tv .tv-num > b, .tv .tv-num > em, .tv .tv-c { white-space: nowrap; }   /* v178 · numbers never wrap, so a fitted column is exactly as wide as its longest number */
   @container (max-width: 960px) {
     .tv-head, .tv-row { grid-template-columns: 92px minmax(110px, 1fr) min(var(--tw-n, 40px), 40px) min(var(--tw-amt, 112px), 112px) min(var(--tw-pct, 60px), 60px) min(var(--tw-pl, 92px), 92px) min(var(--tw-pp, 64px), 64px) min(var(--tw-dd, 96px), 96px); }
@@ -6685,7 +6687,7 @@ function clearSparklineFilters() {
 window.clearSparklineFilters = clearSparklineFilters;
 
 // Bump on every release so it's obvious which file the browser actually loaded
-const APP_BUILD = '2026.10.17-v178';
+const APP_BUILD = '2026.10.17-v179';
 function pickerFooterHTML() {
   const history = getActiveHistory();
 
@@ -20309,7 +20311,18 @@ function _paCells(o) {   // o: { name, bar, n, inv, pnl, dd, est, th, nav, mv, p
     <span class="tv-c c-dd ${dir(o.dd)}">${o.dd == null ? '—' : usd(o.dd)}${o.est ? '<em class="hr-est">估</em>' : ''}</span><span class="tv-c c-th ${o.th == null ? '' : _thCls(o.th)}">${o.th == null || Math.abs(o.th) < 0.5 ? '—' : _fmtSigned(o.th)}</span>
     ${o.dd == null ? '' : `<span class="tv-sub"><span>美元 Delta <b class="${dir(o.dd)}">${usd(o.dd)}</b></span>${o.th != null && Math.abs(o.th) >= 0.5 ? `<span>Theta/天 <b class="${_thCls(o.th)}">${_fmtSigned(o.th)}</b></span>` : ''}</span>`}`;
 }
-const _paHead = (first, amtLabel, scale = '') => `<div class="tv-head"><span class="h-tk">${first}</span><span class="tv-scale">${scale}</span><span class="tv-c c-n">仓位</span><span class="h-amt">${amtLabel}</span><span class="tv-c c-pct">% NAV</span><span class="h-pl">浮盈</span><span class="tv-c c-pp">浮盈 %</span><span class="tv-c c-dd">美元 Delta</span><span class="tv-c c-th">Theta/天</span></div>`;
+// v179 · both 构成 views sort by % NAV (largest first) by default — main rows and what opens under them; clicking a column header sorts by it, clicking again flips the order
+const __tvCS = { tk: { k: 'nav', d: -1 }, slv: { k: 'nav', d: -1 } };
+window.tvColSort = (v, k) => { const c = __tvCS[v]; if (!c) return; if (c.k === k) c.d = -c.d; else { c.k = k; c.d = k === 'name' ? 1 : -1; } const y = window.scrollY; render(); window.scrollTo(0, y); };
+// m: row → { name, amt, pnl, pp, dd, th, n }; nulls always last, ties fall back to the bigger amount
+function _tvCmp(v, m) { const { k, d } = __tvCS[v] || { k: 'nav', d: -1 }, key = k === 'nav' ? 'amt' : k;
+  return (a, b) => { const A = m(a), B = m(b), x = A[key], y = B[key];
+    if (key === 'name') return d * String(x).localeCompare(String(y)) || B.amt - A.amt;
+    const xn = x == null || !isFinite(x), yn = y == null || !isFinite(y); if (xn || yn) return xn && yn ? B.amt - A.amt : xn ? 1 : -1;
+    return d * (x - y) || B.amt - A.amt; }; }
+const _paHead = (first, amtLabel, scale = '', v = '') => { const cs = __tvCS[v], sk = (k, cls, label) => { if (!cs) return `<span class="${cls}">${label}</span>`; const on = cs.k === k, go = `tvColSort('${v}','${k}')`;
+    return `<span class="${cls} tv-sk${on ? ' on' : ''}" role="button" tabindex="0" title="按${label.replace(/<[^>]+>/g, '')}排序" onclick="${go}" onkeydown="if(event.key==='Enter')${go}">${label}${on ? `<i class="tv-ar">${cs.d < 0 ? '▼' : '▲'}</i>` : ''}</span>`; };
+  return `<div class="tv-head">${sk('name', 'h-tk', first)}<span class="tv-scale">${scale}</span>${sk('n', 'tv-c c-n', '仓位')}${sk('nav', 'h-amt', amtLabel)}${sk('nav', 'tv-c c-pct', '% NAV')}${sk('pnl', 'h-pl', '浮盈')}${sk('pp', 'tv-c c-pp', '浮盈 %')}${sk('dd', 'tv-c c-dd', '美元 Delta')}${sk('th', 'tv-c c-th', 'Theta/天')}</div>`; };
 function _paFreeRow(key, free, cash, swv, cspN, nav, W, guides, openSet) {
   const usd = v => (v < 0 ? '−' : '') + _fmtUsd(Math.abs(v)), pct = nav ? free / nav * 100 : null, cls = free < 0 ? 'rk-t-danger' : pct != null && pct < 10 ? 'rk-t-alert' : 'rk-t-safe';
   return `<details class="tv-r tv-x" data-k="${key}" ontoggle="tvTog(this)"${openSet.has(key) ? ' open' : ''}><summary class="tv-row"><span class="tv-tk">自由现金</span>
@@ -20343,6 +20356,9 @@ function _slvBarHTML(c) {
   const pos = c.pos || [], nav = c.nav || 0, pf = getPortfolio(), MV = __tvSort !== 'inv', sum = (a, f) => a.reduce((s, x) => s + (f(x) || 0), 0);
   const cash = pf.cash || 0, swv = pf.swvxx || 0, cspN = sum(pos.filter(x => x.kind === 'short_put'), x => x.exposure), free = cash + swv - cspN;
   const rows = SLV_ROWS.map(([k, l, cls, f]) => { const P = pos.filter(f); return { k, l, cls, P, inv: sum(P, _paInv), pnl: sum(P, _posPnl), dd: sum(P, x => _hrExp(x).v), th: sum(P, _posTheta), est: P.some(x => _hrExp(x).est && x.kind !== 'stock') }; }).filter(r => r.P.length);
+  const mR = r => ({ name: r.l, amt: MV ? r.inv + r.pnl : r.inv, pnl: r.pnl, pp: r.inv > 0 ? r.pnl / r.inv : null, dd: r.dd, th: r.k === 'stk' ? null : r.th, n: r.P.length });
+  const mP = x => { const i = _paInv(x), p = _posPnl(x) || 0; return { name: x.kind === 'stock' ? x.ticker : _posLabel(x), amt: MV ? i + p : i, pnl: p, pp: i > 0 ? p / i : null, dd: _hrExp(x).v, th: x.kind === 'stock' ? null : _posTheta(x), n: Math.abs(Number(x.qty) || 0) }; };
+  rows.sort(_tvCmp('slv', mR));
   const den = Math.max(...rows.map(r => Math.max(r.inv, r.inv + r.pnl, Math.abs(r.pnl))), Math.abs(free), 1) * 1.04, W = v => (Math.max(0, v) / den * 100).toFixed(2) + '%';
   // v178 · positions inside a strategy use the group's own scale (its biggest position fills the bar), so single contracts read as bars, not dots
   const lscale = P => { const d = Math.max(...P.map(x => { const i = _paInv(x), p = _posPnl(x) || 0; return Math.max(i, i + p, Math.abs(p)); }), 1) * 1.04; return v => (Math.max(0, v) / d * 100).toFixed(2) + '%'; };
@@ -20351,8 +20367,8 @@ function _slvBarHTML(c) {
     return `<div class="tv-row tv-pos" role="button" tabindex="0" onclick="${go}" onkeydown="if(event.key==='Enter')${go}">${_paCells({ name, bar: _paBarHTML([[r.cls, inv]], inv, pnl, W), n: '', inv, pnl, dd: e.v, est: e.est && x.kind !== 'stock', th: x.kind === 'stock' ? null : _posTheta(x), nav, mv: MV })}</div>`; };
   return `<div class="tv tv-slv">
     <div class="rk-legend"><span class="tv-lg-pl"><i class="tv-sw tv-gain"></i>浮盈 <i class="tv-sw tv-loss"></i>浮亏</span></div>
-    ${_paHead('策略', MV ? '现值' : '投入')}
-    ${rows.map(r => { const P = r.P.slice().sort((a, b) => Math.abs(_posPnl(b) || 0) - Math.abs(_posPnl(a) || 0) || _paInv(b) - _paInv(a)), key = 'slv:' + r.k;
+    ${_paHead('策略', MV ? '现值' : '投入', '', 'slv')}
+    ${rows.map(r => { const P = r.P.slice().sort(_tvCmp('slv', mP)), key = 'slv:' + r.k;
       return `<details class="tv-r" id="slv-${r.k}" data-k="${key}" ontoggle="tvTog(this)"${__tvOpen.has(key) ? ' open' : ''}><summary class="tv-row">${_paCells({ name: `<i class="tv-sw ${r.cls}"></i>${r.l}`, bar: _paBarHTML([[r.cls, r.inv]], r.inv, r.pnl, W), n: r.P.length, inv: r.inv, pnl: r.pnl, dd: r.dd, est: r.est, th: r.k === 'stk' ? null : r.th, nav, mv: MV })}</summary>
         <div class="tv-body tv-subrows tv-local">${(Wl => P.map(x => sub(r, x, Wl)).join(''))(lscale(P))}</div></details>`; }).join('')}
     ${_paFreeRow('slv:free', free, cash, swv, cspN, nav, W, '', __tvOpen)}
@@ -20387,8 +20403,9 @@ function _tkViewHTML(c) {
     r.inv = r.invS + r.invO; r.mv = r.mvS + r.mvO; return r; });
   if (__tvSort !== 'inv') __tvSort = 'mv';
   const SORTS = [['mv', '现值'], ['inv', '投入']], MV = __tvSort === 'mv';
-  const key = MV ? r => r.inv + r.pnl : r => r.inv;
-  rows.sort((a, b) => key(b) - key(a) || b.inv - a.inv);
+  const mR = r => ({ name: r.t, amt: MV ? r.inv + r.pnl : r.inv, pnl: r.pnl, pp: r.inv > 0 ? r.pnl / r.inv : null, dd: r.dd, th: sum(r.P, _posTheta), n: r.P.length });
+  const mP = x => { const i = invOf(x), p = _posPnl(x) || 0; return { name: _posLabel(x), amt: MV ? (x.kind === 'short_call' ? 0 : mvOf(x)) : i, pnl: p, pp: i > 0 ? p / i : null, dd: _hrExp(x).v, th: x.kind === 'stock' ? null : _posTheta(x), n: Math.abs(Number(x.qty) || 0) }; };
+  rows.sort(_tvCmp('tk', mR)); rows.forEach(r => { r.S.sort(_tvCmp('tk', mP)); r.O.sort(_tvCmp('tk', mP)); });
   const csp = pos.filter(x => x.kind === 'short_put'), sc = pos.filter(x => x.kind === 'short_call');
   const cash = pf.cash || 0, swv = pf.swvxx || 0, cspN = sum(csp, x => x.exposure), free = cash + swv - cspN, scLiab = sum(sc, absMv);
   const mvTot = sum(rows, r => r.mv), total = mvTot + free - scLiab;
@@ -20426,7 +20443,7 @@ function _tkViewHTML(c) {
   const part = (r, k, label, list, inv, mv, cls, unit, tbl) => { if (!list.length) return ''; const gp = sum(list, _posPnl); return `
     <details class="tv-k" data-k="${esc(r.t)}|${k}" ontoggle="tvTog(this)"${__tvOpen.has(r.t + '|' + k) ? ' open' : ''}><summary>${cls === 'pc-stk' ? '<i class="tv-sw pc-stk"></i>' : [...new Set(list.map(slvOf))].map(c => `<i class="tv-sw tv-sw-s ${c}"></i>`).join('')}<span class="tv-k-l">${label}</span><span class="rk-quiet">${unit}</span>
       <span class="tv-k-v">${twoNum(MV ? '现值 ' + usd(inv + gp) : '投入 ' + _fmtUsd(inv), `${MV ? '投入 ' + _fmtUsd(inv) : '现值 ' + usd(inv + gp)} · 浮盈 <span class="${_thCls(gp)}">${_fmtSigned(gp)}</span>`)}</span></summary>${tbl(r)}</details>`; };
-  const head = _paHead('标的', MV ? '现值' : '投入', `<i style="left:${G(20)}">20%</i><i class="strong" style="left:${G(30)}">30%</i>`);
+  const head = _paHead('标的', MV ? '现值' : '投入', `<i style="left:${G(20)}">20%</i><i class="strong" style="left:${G(30)}">30%</i>`, 'tk');
   const tkRows = rows.map(r => `<details class="tv-r" id="tv-${esc(r.t)}" data-k="${esc(r.t)}" ontoggle="tvTog(this)"${__tvOpen.has(r.t) ? ' open' : ''}>
       <summary class="tv-row">${_paCells({ name: esc(r.t), bar: bar(r), n: r.P.length, inv: r.inv, pnl: r.pnl, dd: r.dd, est: r.est, th: sum(r.P, _posTheta), nav, mv: MV, pctCls })}</summary>
       <div class="tv-body">
