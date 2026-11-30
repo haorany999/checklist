@@ -6687,7 +6687,7 @@ function clearSparklineFilters() {
 window.clearSparklineFilters = clearSparklineFilters;
 
 // Bump on every release so it's obvious which file the browser actually loaded
-const APP_BUILD = '2026.10.17-v179';
+const APP_BUILD = '2026.10.17-v180';
 function pickerFooterHTML() {
   const history = getActiveHistory();
 
@@ -20302,11 +20302,12 @@ function _paBarHTML(parts, inv, pnl, W, guides = '') {   // parts: [[cls, invest
   return `<div class="tv-bars" title="投入 ${_fmtUsd(inv)} · 浮盈 ${_fmtSigned(pnl)} · 现值 ${(inv + pnl < 0 ? '−' : '') + _fmtUsd(Math.abs(inv + pnl))}"><div class="tv-track">${segs}${cap}${guides}</div></div>`;
 }
 function _paCells(o) {   // o: { name, bar, n, inv, pnl, dd, est, th, nav, mv, pctCls }
-  const usd = v => (v < 0 ? '−' : '') + _fmtUsd(Math.abs(v)), a = o.mv ? o.inv + o.pnl : o.inv, other = o.mv ? `投入 ${usd(o.inv)}` : `现值 ${usd(o.inv + o.pnl)}`;
-  const pct = o.nav ? a / o.nav * 100 : null, pp = o.inv > 0 ? o.pnl / o.inv * 100 : null, dir = v => Math.abs(v) < 0.5 ? '' : v > 0 ? 'rk-t-safe' : 'rk-t-danger';
+  // o.prem (short call): inv = −premium received, 现值 = −cost to buy back; the second line reads 收 $premium, P/L % is on the premium
+  const usd = v => (v < 0 ? '−' : '') + _fmtUsd(Math.abs(v)), a = o.mv ? o.inv + o.pnl : o.inv, other = o.mv ? (o.prem != null ? `收 ${_fmtUsd(o.prem)}` : `投入 ${usd(o.inv)}`) : `现值 ${usd(o.inv + o.pnl)}`;
+  const pct0 = o.nav ? a / o.nav * 100 : null, pct = pct0 != null && Math.abs(pct0) < 0.05 ? 0 : pct0, pp = o.prem > 0 ? o.pnl / o.prem * 100 : o.inv > 0 ? o.pnl / o.inv * 100 : null, dir = v => Math.abs(v) < 0.5 ? '' : v > 0 ? 'rk-t-safe' : 'rk-t-danger';
   const pctTxt = pct == null ? '—' : _pct(pct), pctC = o.pctCls ? o.pctCls(pct) : '';
   return `<span class="tv-tk">${o.name}</span>${o.bar}<span class="tv-c c-n">${o.n ?? ''}</span>
-    <span class="tv-num tv-amt"><b class="${a < 0 ? 'rk-t-danger' : ''}">${usd(a)}</b><em>${other}</em><em class="m-only m-pct ${pctC}">占 NAV ${pctTxt}</em></span><span class="tv-c c-pct ${pctC}">${pctTxt}</span>
+    <span class="tv-num tv-amt"><b class="${a < 0 && o.prem == null ? 'rk-t-danger' : ''}">${usd(a)}</b><em>${other}</em><em class="m-only m-pct ${pctC}">占 NAV ${pctTxt}</em></span><span class="tv-c c-pct ${pctC}">${pctTxt}</span>
     <span class="tv-num tv-pl"><b class="${_thCls(o.pnl)}">${_fmtSigned(o.pnl)}</b><em class="m-only m-pp">${pp == null ? '' : _sgP(pp)}</em></span><span class="tv-c c-pp ${_thCls(o.pnl)}">${pp == null ? '—' : _sgP(pp)}</span>
     <span class="tv-c c-dd ${dir(o.dd)}">${o.dd == null ? '—' : usd(o.dd)}${o.est ? '<em class="hr-est">估</em>' : ''}</span><span class="tv-c c-th ${o.th == null ? '' : _thCls(o.th)}">${o.th == null || Math.abs(o.th) < 0.5 ? '—' : _fmtSigned(o.th)}</span>
     ${o.dd == null ? '' : `<span class="tv-sub"><span>美元 Delta <b class="${dir(o.dd)}">${usd(o.dd)}</b></span>${o.th != null && Math.abs(o.th) >= 0.5 ? `<span>Theta/天 <b class="${_thCls(o.th)}">${_fmtSigned(o.th)}</b></span>` : ''}</span>`}`;
@@ -20355,21 +20356,28 @@ function _tvFit() {
 function _slvBarHTML(c) {
   const pos = c.pos || [], nav = c.nav || 0, pf = getPortfolio(), MV = __tvSort !== 'inv', sum = (a, f) => a.reduce((s, x) => s + (f(x) || 0), 0);
   const cash = pf.cash || 0, swv = pf.swvxx || 0, cspN = sum(pos.filter(x => x.kind === 'short_put'), x => x.exposure), free = cash + swv - cspN;
-  const rows = SLV_ROWS.map(([k, l, cls, f]) => { const P = pos.filter(f); return { k, l, cls, P, inv: sum(P, _paInv), pnl: sum(P, _posPnl), dd: sum(P, x => _hrExp(x).v), th: sum(P, _posTheta), est: P.some(x => _hrExp(x).est && x.kind !== 'stock') }; }).filter(r => r.P.length);
-  const mR = r => ({ name: r.l, amt: MV ? r.inv + r.pnl : r.inv, pnl: r.pnl, pp: r.inv > 0 ? r.pnl / r.inv : null, dd: r.dd, th: r.k === 'stk' ? null : r.th, n: r.P.length });
-  const mP = x => { const i = _paInv(x), p = _posPnl(x) || 0; return { name: x.kind === 'stock' ? x.ticker : _posLabel(x), amt: MV ? i + p : i, pnl: p, pp: i > 0 ? p / i : null, dd: _hrExp(x).v, th: x.kind === 'stock' ? null : _posTheta(x), n: Math.abs(Number(x.qty) || 0) }; };
+  // v180 · a short call is a liability: 投入 = −premium received, 现值 = −cost to buy it back (so the rows still add up to NAV); P/L % is on the premium
+  const prem = x => x.kind === 'short_call' ? Math.abs(Number(x.cost) || 0) : null;   // same premium _posPnl uses (cost − |market value|)
+  const invS = x => x.kind === 'short_call' ? -prem(x) : _paInv(x);
+  const rows = SLV_ROWS.map(([k, l, cls, f]) => { const P = pos.filter(f); return { k, l, cls, P, inv: sum(P, invS), pnl: sum(P, _posPnl), prem: k === 'sc' ? sum(P, prem) : null, dd: sum(P, x => _hrExp(x).v), th: sum(P, _posTheta), est: P.some(x => _hrExp(x).est && x.kind !== 'stock') }; }).filter(r => r.P.length);
+  // a short call's bar: outline = what is still owed (gain) or the premium (loss), then green hatch = premium already earned / red dashed = buy-back cost beyond the premium
+  const len = (inv, pnl, pr) => pr != null ? Math.max(pr, pr - pnl) : Math.max(inv, inv + pnl, Math.abs(pnl));
+  const scBar = (pr, pnl, W) => { const c = pr - pnl, base = Math.min(pr, c), cap = Math.abs(pnl);
+    return `<div class="tv-bars" title="收 ${_fmtUsd(pr)} · 买回 ${_fmtUsd(c)} · 浮盈 ${_fmtSigned(pnl)}"><div class="tv-track">${base > 0.5 ? `<i class="tv-seg pc-sc" style="width:${W(base)}"></i>` : ''}${cap > 0.5 ? `<i class="tv-seg ${pnl > 0 ? 'tv-gain' : 'tv-loss'}" style="width:${W(cap)}"></i>` : ''}</div></div>`; };
+  const mR = r => ({ name: r.l, amt: MV ? r.inv + r.pnl : r.inv, pnl: r.pnl, pp: r.prem > 0 ? r.pnl / r.prem : r.inv > 0 ? r.pnl / r.inv : null, dd: r.dd, th: r.k === 'stk' ? null : r.th, n: r.P.length });
+  const mP = x => { const i = invS(x), p = _posPnl(x) || 0, pr = prem(x); return { name: x.kind === 'stock' ? x.ticker : _posLabel(x), amt: MV ? i + p : i, pnl: p, pp: pr > 0 ? p / pr : i > 0 ? p / i : null, dd: _hrExp(x).v, th: x.kind === 'stock' ? null : _posTheta(x), n: Math.abs(Number(x.qty) || 0) }; };
   rows.sort(_tvCmp('slv', mR));
-  const den = Math.max(...rows.map(r => Math.max(r.inv, r.inv + r.pnl, Math.abs(r.pnl))), Math.abs(free), 1) * 1.04, W = v => (Math.max(0, v) / den * 100).toFixed(2) + '%';
+  const den = Math.max(...rows.map(r => len(r.inv, r.pnl, r.prem)), Math.abs(free), 1) * 1.04, W = v => (Math.max(0, v) / den * 100).toFixed(2) + '%';
   // v178 · positions inside a strategy use the group's own scale (its biggest position fills the bar), so single contracts read as bars, not dots
-  const lscale = P => { const d = Math.max(...P.map(x => { const i = _paInv(x), p = _posPnl(x) || 0; return Math.max(i, i + p, Math.abs(p)); }), 1) * 1.04; return v => (Math.max(0, v) / d * 100).toFixed(2) + '%'; };
-  const sub = (r, x, W) => { const go = x.kind === 'stock' ? `tvGoStock('${esc(x.ticker)}')` : `tvGo(${pos.indexOf(x)})`, inv = _paInv(x), pnl = _posPnl(x) || 0, e = _hrExp(x);
+  const lscale = P => { const d = Math.max(...P.map(x => len(invS(x), _posPnl(x) || 0, prem(x))), 1) * 1.04; return v => (Math.max(0, v) / d * 100).toFixed(2) + '%'; };
+  const sub = (r, x, W) => { const go = x.kind === 'stock' ? `tvGoStock('${esc(x.ticker)}')` : `tvGo(${pos.indexOf(x)})`, inv = invS(x), pnl = _posPnl(x) || 0, e = _hrExp(x), pr = prem(x);
     const name = x.kind === 'stock' ? `${esc(x.ticker)} <span class="rk-quiet">${Math.round(Number(x.qty) || 0)} 股</span>` : _posLabelHTML(x);
-    return `<div class="tv-row tv-pos" role="button" tabindex="0" onclick="${go}" onkeydown="if(event.key==='Enter')${go}">${_paCells({ name, bar: _paBarHTML([[r.cls, inv]], inv, pnl, W), n: '', inv, pnl, dd: e.v, est: e.est && x.kind !== 'stock', th: x.kind === 'stock' ? null : _posTheta(x), nav, mv: MV })}</div>`; };
+    return `<div class="tv-row tv-pos" role="button" tabindex="0" onclick="${go}" onkeydown="if(event.key==='Enter')${go}">${_paCells({ name, bar: pr != null ? scBar(pr, pnl, W) : _paBarHTML([[r.cls, inv]], inv, pnl, W), n: '', inv, pnl, prem: pr, dd: e.v, est: e.est && x.kind !== 'stock', th: x.kind === 'stock' ? null : _posTheta(x), nav, mv: MV })}</div>`; };
   return `<div class="tv tv-slv">
     <div class="rk-legend"><span class="tv-lg-pl"><i class="tv-sw tv-gain"></i>浮盈 <i class="tv-sw tv-loss"></i>浮亏</span></div>
     ${_paHead('策略', MV ? '现值' : '投入', '', 'slv')}
     ${rows.map(r => { const P = r.P.slice().sort(_tvCmp('slv', mP)), key = 'slv:' + r.k;
-      return `<details class="tv-r" id="slv-${r.k}" data-k="${key}" ontoggle="tvTog(this)"${__tvOpen.has(key) ? ' open' : ''}><summary class="tv-row">${_paCells({ name: `<i class="tv-sw ${r.cls}"></i>${r.l}`, bar: _paBarHTML([[r.cls, r.inv]], r.inv, r.pnl, W), n: r.P.length, inv: r.inv, pnl: r.pnl, dd: r.dd, est: r.est, th: r.k === 'stk' ? null : r.th, nav, mv: MV })}</summary>
+      return `<details class="tv-r" id="slv-${r.k}" data-k="${key}" ontoggle="tvTog(this)"${__tvOpen.has(key) ? ' open' : ''}><summary class="tv-row">${_paCells({ name: `<i class="tv-sw ${r.cls}"></i>${r.l}`, bar: r.prem != null ? scBar(r.prem, r.pnl, W) : _paBarHTML([[r.cls, r.inv]], r.inv, r.pnl, W), n: r.P.length, inv: r.inv, pnl: r.pnl, prem: r.prem, dd: r.dd, est: r.est, th: r.k === 'stk' ? null : r.th, nav, mv: MV })}</summary>
         <div class="tv-body tv-subrows tv-local">${(Wl => P.map(x => sub(r, x, Wl)).join(''))(lscale(P))}</div></details>`; }).join('')}
     ${_paFreeRow('slv:free', free, cash, swv, cspN, nav, W, '', __tvOpen)}
   </div>`;
@@ -20854,7 +20862,7 @@ function renderPositionsPage() {
   const barTot = sleeves.filter(s => !s.liab).reduce((s, x) => s + Math.max(0, x.v), 0) || 1;
   window.__pcSleeves = sleeves; window.__pcNav = nav;
   const bar = sleeves.filter(s => !s.liab && s.v > 0).map(s => `<i class="${s.cls}${__pcSel === s.k ? ' on' : __pcSel ? ' dim' : ''}" data-k="${s.k}" role="button" tabindex="0" onclick="pcDrill('${s.k}')" style="width:${(s.v / barTot * 100).toFixed(2)}%" aria-label="${esc(s.label)} ${_fmtUsd(s.v)}"></i>`).join('');
-  const chips = sleeves.filter(s => (s.v > 0 || s.liab) && (s.list ? s.list.length : s.parts)).map(s => `<button class="${__pcSel === s.k ? 'on' : __pcSel ? 'dim' : ''}" data-k="${s.k}" onclick="pcDrill('${s.k}')"><i class="pc-sw ${s.cls}"></i>${esc(s.label.replace(/ \(.*\)$/, ''))} <b>${nav ? (Math.abs(s.v) / nav * 100).toFixed(0) + '%' : ''}</b></button>`).join('');
+  const chips = sleeves.filter(s => (s.v > 0 || s.liab) && (s.list ? s.list.length : s.parts)).map(s => `<button class="${__pcSel === s.k ? 'on' : __pcSel ? 'dim' : ''}" data-k="${s.k}" onclick="pcDrill('${s.k}')"><i class="pc-sw ${s.cls}"></i>${esc(s.label.replace(/ \(.*\)$/, ''))} <b>${nav ? (v => (s.liab && v > 0.05 ? '−' : '') + (v < 0.05 ? '0' : v < 1 ? v.toFixed(1) : v.toFixed(0)) + '%')(Math.abs(s.v) / nav * 100) : ''}</b></button>`).join('');
   const tickers = [...new Set(pos.map(x => x.ticker))];
   const tk = tickers.map(t => { const P = pos.filter(x => x.ticker === t);
     return { t, stk: sum(P.filter(x => x.kind === 'stock'), mv), csp: sum(P.filter(x => x.kind === 'short_put'), x => x.exposure), leaps: sum(P.filter(x => x.kind === 'leaps'), mv),
