@@ -6687,7 +6687,7 @@ function clearSparklineFilters() {
 window.clearSparklineFilters = clearSparklineFilters;
 
 // Bump on every release so it's obvious which file the browser actually loaded
-const APP_BUILD = '2026.10.17-v180';
+const APP_BUILD = '2026.10.17-v181';
 function pickerFooterHTML() {
   const history = getActiveHistory();
 
@@ -12599,6 +12599,8 @@ function _schwabPositions(data) {
         side: rawQty < 0 ? -1 : 1, price: _pos(p.price), delta: _num(p.delta), theta: _num(p.theta),
         iv: _num(p.iv), und: _pos(p.underlyingPrice), dte: _num(p.dte), gamma: _num(p.gamma),
         vega: _num(p.vega), mark: _num(p.mark), symbol: p.symbol || null,
+        // v181 · Worker v29: Schwab's own P/L Day, yesterday's quantity, yesterday's closes, the regular-session price
+        dayPnl: _num(p.dayPnl), prevQty: _num(p.prevQty), uClose: _pos(p.uClose), prevMark: _num(p.prevMark), regPx: _pos(p.regPx),
         // per-share entry price; fall back to total cost ÷ shares when averagePrice is missing
         avg: _num(p.averagePrice) ?? (cost > 0 && qty > 0 ? cost / (qty * (p.kind === 'stock' ? 1 : 100)) : null) });
     });
@@ -12656,7 +12658,7 @@ const QUOTES = [
   ['Plan your trade and trade your plan.', '计划你的交易, 交易你的计划.', '交易格言'] ];
 let __qIdx = null, __qTimer = null;
 // the App expects this Worker; an older one keeps running but misses these fixes
-const WORKER_NEED = 28, WORKER_FIXES = [[27, '早上 8 点合并成一封日报'], [28, '个股期权链: 一个到期日的全部行权价'], [15, '每日快照只在收盘后记录 (盈亏归因的「今天」准确)'], [16, '早报 / 周报按触发时间识别 (星期写法不会再错)'], [17, '日线缓存修正 (J 等指标不会停在旧数据)'], [18, '借钱 / 追保提醒和早报里的借钱状态'], [19, '盘中报价时间和是否实时'], [20, '邮件里的 Equity % 按账户计算 (多个账户时不再被减半)'], [21, 'Roll 提醒: 提前行权风险、执行 roll 计划、到提醒价'], [22, '提醒邮件里「21 天」的写法和 App 一致'], [23, '止盈提醒按你设的止盈线']];
+const WORKER_NEED = 29, WORKER_FIXES = [[27, '早上 8 点合并成一封日报'], [28, '个股期权链: 一个到期日的全部行权价'], [29, 'Schwab 的 P/L Day 和昨收价 (持仓页「较上一日」和盈亏归因对上 Schwab)'], [15, '每日快照只在收盘后记录 (盈亏归因的「今天」准确)'], [16, '早报 / 周报按触发时间识别 (星期写法不会再错)'], [17, '日线缓存修正 (J 等指标不会停在旧数据)'], [18, '借钱 / 追保提醒和早报里的借钱状态'], [19, '盘中报价时间和是否实时'], [20, '邮件里的 Equity % 按账户计算 (多个账户时不再被减半)'], [21, 'Roll 提醒: 提前行权风险、执行 roll 计划、到提醒价'], [22, '提醒邮件里「21 天」的写法和 App 一致'], [23, '止盈提醒按你设的止盈线']];
 function _workerAgeHTML() {
   const p = getPortfolio(); if (p.source !== 'schwab' || !p.workerVersion || p.workerVersion >= WORKER_NEED) return '';
   const miss = WORKER_FIXES.filter(([v]) => v > p.workerVersion);
@@ -12672,7 +12674,7 @@ function getPortfolio() {
     const d = sc.data;
     return {
       source: 'schwab', asOf: sc.fetchedAt,
-      nav: _num(d.nav), cash: _num(d.cash), swvxx: _num(d.swvxx),
+      nav: _num(d.nav), cash: _num(d.cash), swvxx: _num(d.swvxx), dayPnl: _num(d.dayPnl),
       positions: _groupLegs(_schwabPositions(d)),
       unclassified: Array.isArray(d.unclassified) ? d.unclassified.length : 0,
       balances: _sumBalances(d.balancesRaw), accountTypes: Array.isArray(d.accountTypes) ? d.accountTypes : [],
@@ -15294,7 +15296,7 @@ const GREEK_HELP = {
     read: '期望值 = 平均每笔盈亏. 某条规则"未通过"那组的期望值明显更差, 说明这条规则在帮你避坑; 差不多, 说明它可能只是在增加摩擦. 样本少于 10 笔的组灰色显示, 只作参考.',
     short: '配对规则: 同一标的、行权价、到期日、方向, 做完 checklist 后 5 个交易日内开仓. roll 出来的新仓位不算作"没做 checklist".',
     ex: 'CSP 「布林中轨下」: 通过 18 笔期望值 +$62, 未通过 7 笔期望值 −$45 → 这条规则有用.' },
-  attrib_unexp: { t: '盈亏归因 · 未归因', def: '当天盈亏 (NAV 变化 − 入金出金) 里, 没法用 Greeks 拆分的部分: 当天新开、平仓、张数变化的仓位, 已实现盈亏, 现金利息等.',
+  attrib_unexp: { t: '盈亏归因 · 未归因', def: '当天盈亏 (Schwab P/L Day; Worker v29 之前的日子是 NAV 变化 − 入金出金) 里, 没法用 Greeks 拆分的部分: 当天新开或张数变化的仓位、货币基金; 旧口径下还包括已实现盈亏和现金利息.',
     read: 'Greeks 拆分需要「前一天收盘就持有、当天张数没变」的仓位; 不满足的都归到这里. 所有项目加起来正好等于当天盈亏.',
     short: '某天未归因特别大, 通常是那天开平仓比较多; 下方说明里列出了具体是哪几笔.',
     ex: '今日盈亏 +$1,900: 已持有仓位 +$806 (Theta、Delta 等), 今天新开的 ASTS 45P 浮盈 +$170, 平仓的 ZZZ 和利息等 → 未归因 +$1,094.' },
@@ -20100,21 +20102,27 @@ function computeAttribution(snaps, flows = null) {
     const day = { d: s1.d, live: !!s1.live, at: s1.at, nav0: s0.nav, nav1: s1.nav, actual: 0, theta: 0, delta: 0, gamma: 0, vega: 0, other: 0, skipped: 0, left: [], byT: {} };
     const m1 = new Map(s1.pos.map(p => [key(p), p]));
     s0.pos.forEach(p0 => { if (!m1.has(key(p0))) { day.skipped++; day.left.push({ t: p0.t, s: p0.s, why: '已平仓 / 到期' }); } });
+    // v181 · tie to Schwab: a position counts as held when Schwab says yesterday's quantity = today's (pq), its actual P/L is Schwab's P/L Day (dp),
+    // the underlying move is measured from yesterday's close (uc), and Theta runs for the time that actually passed (a live "today" at 10 AM is not a whole day)
+    const dtT = s0.at && s1.at ? Math.min(dd + 1, Math.max(0, (s1.at - s0.at) / 864e5)) : dd;
     s1.pos.forEach(p1 => {
-      const p0 = m0.get(key(p1));
-      if (!p0 || p0.q !== p1.q || p0.k !== p1.k) { day.skipped++; day.left.push({ t: p1.t, s: p1.s, why: !p0 ? '新开仓' : '张数变化' }); return; }
-      if (_snapGreeksBad(p0) || _snapGreeksBad(p1)) { day.skipped++; day.left.push({ t: p1.t, s: p1.s, why: 'Greeks 无效' }); return; }      // Schwab's −999 placeholders in an old snapshot
-      const dS = p1.u != null && p0.u != null ? p1.u - p0.u : 0;
+      const p0 = m0.get(key(p1)), q = Math.abs(p1.q || 0);
+      const held = p1.pq != null ? q > 0 && Math.abs(p1.pq) === q : !!p0 && p0.q === p1.q && p0.k === p1.k;
+      if (!held || (p0 && p0.k !== p1.k)) { day.skipped++; day.left.push({ t: p1.t, s: p1.s, why: (p1.pq != null ? !p1.pq : !p0) ? '新开仓' : '张数变化' }); return; }
+      const opt = p1.k !== 'stock', g = !opt ? null : p0 && !_snapGreeksBad(p0) && p0.de != null ? p0 : !_snapGreeksBad(p1) && p1.de != null ? p1 : null;
+      if (opt && !g) { day.skipped++; day.left.push({ t: p1.t, s: p1.s, why: 'Greeks 无效' }); return; }      // Schwab's −999 placeholders
+      const u0 = p1.uc != null ? p1.uc : p0 ? p0.u : null, dS = p1.u != null && u0 != null ? p1.u - u0 : 0;
       const r = { theta: 0, delta: 0, gamma: 0, vega: 0 };
       let actual;
-      if (p0.k === 'stock') {
-        actual = p1.mv != null && p0.mv != null ? p1.mv - p0.mv : p0.q * dS;
-        r.delta = p0.q * dS;
+      if (!opt) {
+        r.delta = (p1.q || 0) * dS;
+        actual = p1.dp != null ? p1.dp : p0 && p1.mv != null && p0.mv != null ? p1.mv - p0.mv : r.delta;
       } else {
-        const n = (p0.q || 0) * 100 * (p0.k === 'short_put' || p0.k === 'short_call' ? -1 : 1);
-        r.delta = (p0.de || 0) * dS * n; r.gamma = 0.5 * (p0.ga || 0) * dS * dS * n; r.theta = (p0.th || 0) * dd * n;
-        r.vega = p1.iv != null && p0.iv != null ? (p0.ve || 0) * (p1.iv - p0.iv) * n : 0;
-        actual = p1.mv != null && p0.mv != null ? p1.mv - p0.mv : (p1.m != null && p0.m != null ? (p1.m - p0.m) * n : 0);
+        const n = q * 100 * (p1.k === 'short_put' || p1.k === 'short_call' ? -1 : 1);
+        r.delta = (g.de || 0) * dS * n; r.gamma = 0.5 * (g.ga || 0) * dS * dS * n; r.theta = (g.th || 0) * dtT * n;
+        const iv0 = p0 && !_snapGreeksBad(p0) && p0.iv > 0 ? p0.iv : null;                  // yesterday's IV only when it is real (not Schwab's −999)
+        r.vega = iv0 != null && p1.iv > 0 ? (g.ve || 0) * (p1.iv - iv0) * n : 0;
+        actual = p1.dp != null ? p1.dp : p0 ? (p1.mv != null && p0.mv != null ? p1.mv - p0.mv : (p1.m != null && p0.m != null ? (p1.m - p0.m) * n : 0)) : 0;
       }
       const other = actual - r.theta - r.delta - r.gamma - r.vega;
       const bt = day.byT[p1.t] || (day.byT[p1.t] = { actual: 0, theta: 0, delta: 0, gamma: 0, vega: 0, other: 0 });
@@ -20122,7 +20130,8 @@ function computeAttribution(snaps, flows = null) {
     });
     day.flow = flows ? flows.filter(f => f.d > s0.d && f.d <= s1.d).reduce((t, f) => t + f.amt, 0) : 0;
     day.pnl = s0.nav > 0 && s1.nav > 0 ? s1.nav - s0.nav - day.flow : null;
-    day.total = day.pnl != null ? day.pnl : day.actual; day.unexp = day.total - day.actual;
+    day.sch = s1.dpt != null;                                        // Worker v29+: the day's total is Schwab's P/L Day
+    day.total = day.sch ? s1.dpt : day.pnl != null ? day.pnl : day.actual; day.unexp = day.total - day.actual;
     days.push(day);
   }
   return days;
@@ -20139,8 +20148,9 @@ function _liveSnap() {
   const et = (window.__etOverride || _etNow)(), wd = new Date(et.d + 'T12:00:00Z').getUTCDay();
   if (wd === 0 || wd === 6 || US_HOLIDAYS.has(et.d) || et.min < 9 * 60 + 30) return null;   // the session hasn't produced a "today" yet
   const cache = loadSchwabCache && loadSchwabCache();
-  return { d: et.d, live: true, at: (cache && cache.fetchedAt) || Date.now(), nav: pf.nav, pos: pf.positions.map(x => ({ s: x.symbol || x.ticker, k: x.kind, t: x.ticker, q: Number(x.qty) || 0, K: x.strike ?? null, e: x.expiry ?? null,
-    u: x.kind === 'stock' ? (x.price ?? x.und ?? null) : (x.und ?? null), m: x.mark ?? null, mv: x.marketValue ?? null, de: x.delta ?? null, ga: x.gamma ?? null, th: x.theta ?? null, ve: x.vega ?? null, iv: x.iv ?? null })) };
+  return { d: et.d, live: true, at: (cache && cache.fetchedAt) || Date.now(), nav: pf.nav, dpt: pf.dayPnl ?? null, pos: pf.positions.map(x => ({ s: x.symbol || x.ticker, k: x.kind, t: x.ticker, q: x.kind === 'stock' ? (Number(x.qty) || 0) * (x.side || 1) : Number(x.qty) || 0, K: x.strike ?? null, e: x.expiry ?? null,
+    u: x.kind === 'stock' ? (x.price ?? x.und ?? null) : (x.und ?? null), m: x.mark ?? null, mv: x.marketValue ?? null, de: x.delta ?? null, ga: x.gamma ?? null, th: x.theta ?? null, ve: x.vega ?? null, iv: x.iv ?? null,
+    dp: x.dayPnl ?? null, pq: x.prevQty ?? null, uc: x.uClose ?? null, mc: x.prevMark ?? null })) };
 }
 function _attrSeries() {
   const c = loadSnaps(); if (!c) return null;
@@ -20223,12 +20233,14 @@ function _attribInnerHTML() {
   const main = ATTR_KEYS.filter(k => k !== 'other').sort((a, b) => Math.abs(tot[b]) - Math.abs(tot[a]))[0];
   const lead = { theta: '时间价值', delta: '方向', gamma: '大幅波动 (Gamma)', vega: '隐含波动率变化' }[main];
   const D1 = days[0], groups = {}; days.forEach(d => d.left.forEach(x => { (groups[x.why] = groups[x.why] || new Set()).add(x.t); }));
-  const unexpWhy = [...Object.entries(groups).map(([w, s]) => `${w} ${s.size} 笔 (${esc([...s].join('、'))})`), '已实现盈亏、利息'].join(' · ');
+  const allSch = days.every(d => d.sch), anySch = days.some(d => d.sch);
+  const unexpWhy = [...Object.entries(groups).map(([w, s]) => `${w} ${s.size} 笔 (${esc([...s].join('、'))})`), allSch ? '货币基金' : '已实现盈亏、利息'].join(' · ');
   return `
     ${segBar}
     <div class="at-lead">${one ? `${md(D1.d)}${D1.live ? ' (实时)' : ''}` : `这 ${days.length} 个交易日`} 盈亏 <b class="${_thCls(tot.total)}">${_fmtSigned(tot.total)}</b>${Math.abs(tot.actual) > 0.5 ? `, 已持有仓位的部分主要来自<b>${lead}</b> (${_sg(tot[main])})` : ''}.</div>
     <div class="rk-figs at-figs">${fig('total', one ? (D1.live || D1.d === (window.__etOverride || _etNow)().d ? '今日盈亏' : `${md(D1.d)} 盈亏`) : '盈亏', true)}${fig('theta', 'Theta')}${fig('delta', 'Delta')}${fig('gamma', 'Gamma')}${fig('vega', 'Vega')}${fig('other', `其他 ${_qBtn('attrib_other', 'short')}`)}${fig('unexp', `未归因 ${_qBtn('attrib_unexp', 'short')}`)}</div>
-    ${Math.abs(tot.unexp) >= 0.5 || tot.flow ? `<div class="rk-quiet at-un">未归因 ${_sg(tot.unexp)}: ${unexpWhy}${tot.flow ? ` · 已扣除入金出金 ${_fmtSigned(tot.flow)}` : ''}. 盈亏 = NAV 变化 − 入金出金, 和 Schwab Day P&L 同一口径.</div>` : ''}
+    ${Math.abs(tot.unexp) >= 0.5 || tot.flow ? `<div class="rk-quiet at-un">未归因 ${_sg(tot.unexp)}: ${unexpWhy}${tot.flow && !allSch ? ` · 已扣除入金出金 ${_fmtSigned(tot.flow)}` : ''}.</div>` : ''}
+    <div class="rk-quiet at-un">${allSch ? '盈亏 = Schwab P/L Day (每个仓位从昨收算起的当日盈亏, 加货币基金). 各仓位的实际盈亏也取 Schwab 的数, Delta 按标的相对昨收的涨跌.' : anySch ? '部署 Worker v29 之后的日子按 Schwab P/L Day 算, 之前的日子按 NAV 变化 − 入金出金 (含已实现盈亏和利息, 和 P/L Day 会有差).' : '盈亏按 NAV 变化 − 入金出金 (含已实现盈亏和利息), 和 Schwab P/L Day 会有差; 部署 Worker v29 后改用 Schwab P/L Day.'}</div>
     <div class="at-wrap" id="at-wrap">${chart}<div class="at-pop" id="at-pop" hidden></div></div>
     ${one ? `<div class="rk-quiet at-ctx">图上是截至 ${md(D1.d)} 的最近 ${n} 个交易日, 高亮的是 ${md(D1.d)}</div>` : ''}
     <div class="rk-legend">${KS.map(k => `<span><i class="rk-sw at-sw-${k}"></i>${LB[k]}</span>`).join('')}<span><i class="rk-sw at-sw-actual"></i>盈亏</span></div>
@@ -20736,8 +20748,11 @@ function _pnlBlockHTML() {
     <section class="rk-block" id="pnl-block">
       <h3 class="rk-block-title rk-title-row"><span>浮动盈亏</span><span class="rk-presets"><button class="rk-preset${__pnlMode === 'sleeve' ? ' active' : ''}" onclick="setPnlMode('sleeve')">按策略</button><button class="rk-preset${__pnlMode === 'ticker' ? ' active' : ''}" onclick="setPnlMode('ticker')">按标的</button></span></h3>
       <div class="rk-figs pnl-figs">
-        ${(() => { const s = ((loadNavs() || {}).data || []).filter(x => x && x[1] > 0), prev = [...s].reverse().find(x => x[0] < _todayISO()), chg = prev && nav ? nav - prev[1] : null;
-          return fig('NAV', nav ? _fmtUsd(nav) : '—', chg != null ? `较上一日 <span class="${_thCls(chg)}">${_fmtSigned(chg)} (${chg >= 0 ? '+' : '−'}${Math.abs(chg / prev[1] * 100).toFixed(2)}%)</span>` : '较上一日 —', 'rk-t-acc'); })()}
+        ${(() => { const pf = getPortfolio(), sch = pf.source === 'schwab' && pf.dayPnl != null;
+          // v181 · Schwab's P/L Day (sum of every position's day P/L, measured from yesterday's close) — the same number Schwab shows; older Worker: NAV vs the last recorded NAV
+          const s = sch ? [] : ((loadNavs() || {}).data || []).filter(x => x && x[1] > 0), prev = sch ? null : [...s].reverse().find(x => x[0] < _todayISO());
+          const chg = sch ? pf.dayPnl : prev && nav ? nav - prev[1] : null, base = sch ? nav - pf.dayPnl : prev && prev[1];
+          return fig('NAV', nav ? _fmtUsd(nav) : '—', chg != null ? `${sch ? '今日 P/L Day' : '较上一日'} <span class="${_thCls(chg)}">${_fmtSigned(chg)} (${chg >= 0 ? '+' : '−'}${base > 0 ? Math.abs(chg / base * 100).toFixed(2) : '—'}%)</span>` : '较上一日 —', 'rk-t-acc'); })()}
         ${(() => { const c0 = total >= 0 ? 'rk-t-safe' : 'rk-t-danger', p = v => `<span class="${c0}">${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}%</span>`;
           return fig('浮动盈亏', _fmtSigned(total), `${nav ? `${p(total / nav * 100)} NAV` : ''}${cost ? ` · 成本的 ${p(total / cost * 100)}` : ''}`, c0); })()}
         ${fig('盈利的仓位', _fmtSigned(win.reduce((s, x) => s + pnl(x), 0)), `${win.length} 个${best ? ` · 最多 ${esc(_posLabel(best).split(' ').slice(0, 2).join(' '))} <span class="rk-t-safe">${_fmtSigned(pnl(best))}</span>` : ''}`, 'rk-t-safe', win.length ? 'win' : null)}
