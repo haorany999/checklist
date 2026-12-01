@@ -2075,6 +2075,12 @@
   .cq-leg { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 10px; padding: 8px 12px; border-radius: var(--radius, 6px);
     background: var(--bg); border: 1px dashed var(--border); font-size: 12.5px; color: var(--text-dim); }
   .cq-leg > b { font-family: var(--mono); color: var(--text); }
+  /* v183 · choose the PMCC base when the ticker has more than one LEAPS */
+  .cq-leg-pick { align-items: flex-start; } .cq-base { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 260px; }
+  .cq-bs { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 44px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font: inherit; cursor: pointer; text-align: left; }
+  .cq-bs b { font-family: var(--mono); font-size: 13px; } .cq-bs small { font-size: 11.5px; color: var(--text-dim); }
+  .cq-bs.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--panel)); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .cq-bs:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .cq-leg input[type="date"] { width: auto; }
   .bt-toggle .rk-preset { padding: 3px 9px; font-size: 11.5px; }
   .bt-table td { vertical-align: middle; }
@@ -3379,6 +3385,7 @@
   td.lt-on input.lt-in { box-shadow: 0 0 0 1.5px var(--accent); }
   /* v169 · both 构成 views fit the card they sit in (container queries): columns fold away step by step, never past the border */
   .tv { container-type: inline-size; }
+  .tv-k > summary .tv-k-l, .tv-k > summary > .rk-quiet { white-space: nowrap; flex: none; }   /* v182 · 「期权」 never stacks into two lines on a narrow phone */
   .tv-head > .tv-sk { cursor: pointer; user-select: none; border-radius: 4px; transition: color .12s; } .tv-head > .tv-sk:hover, .tv-head > .tv-sk:focus-visible { color: var(--text); outline: none; }
   .tv-head > .tv-sk.on { color: var(--accent); } .tv-head .tv-ar { font-style: normal; font-size: 8px; margin-left: 3px; vertical-align: 1px; }
   .tv .tv-num > b, .tv .tv-num > em, .tv .tv-c { white-space: nowrap; }   /* v178 · numbers never wrap, so a fitted column is exactly as wide as its longest number */
@@ -4135,9 +4142,10 @@
   }
   button.ux-more { display: none; }
   #ux-tabbar[hidden], #ux-ckfab[hidden] { display: none !important; }
-  .ux-jump { position: sticky; top: 52px; z-index: 50; display: flex; gap: 6px; overflow-x: auto; padding: 8px 2px; margin: 0 -2px 8px; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); scrollbar-width: none; } .ux-jump::-webkit-scrollbar { display: none; }
+  .ux-jump { position: sticky; top: 52px; z-index: 50; padding: 8px 2px; margin: 0 -2px 8px; background: var(--bg); }
+  .ux-jump-in { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; } .ux-jump-in::-webkit-scrollbar { display: none; }
   .ux-jump button { flex: 0 0 auto; min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 13px; cursor: pointer; white-space: nowrap; }
-  .ux-jump { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 30px; }
+  .ux-jump-in { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 30px; }
   .header-actions > * { flex-shrink: 0; } @media (max-width: 420px) { .theme-btn > span:not(.theme-dot) { display: none; } .theme-btn { padding-left: 10px; padding-right: 10px; } }
   /* v132 · tablets, error and loading states */
   @media (pointer: coarse) and (min-width: 700px) {
@@ -4629,7 +4637,7 @@ const state = {
   quoteFill: {},         // values the quote auto-filled (so hand-typed ones are never overwritten)
   cspManualMark: '', cspManualUnd: '',
   cspPreviewOpen: false,
-  pmccLongStrike: '', pmccLongExpiry: '', pmccLongMark: '', pmccLongCost: '',
+  pmccLongStrike: '', pmccLongExpiry: '', pmccLongMark: '', pmccLongCost: '', pmccBaseSym: '',
   // Checklist item state
   items: {},
   // Session context
@@ -5909,8 +5917,10 @@ function _uxJumpBar() {
   const want = [[/^浮动盈亏/, '盈亏'], [/^Option Buying/, 'Buying Power'], [/^策略构成/, '策略构成'], [/^标的构成/, '标的构成'], [/^CSP/, 'CSP'], [/^Short call/, 'Short call'], [/^LEAPS/, 'LEAPS'], [/^正股/, '正股'], [/^其他/, '其他期权']], seen = new Set(), T = [];
   page.querySelectorAll('.rk-block-title').forEach(t => { if (!t.offsetParent) return; const n = name(t), w = want.find(([re]) => re.test(n)); if (w && !seen.has(w[1])) { seen.add(w[1]); T.push([w[1], t]); } });
   if (T.length < 2) return;
+  // v182 · the outer bar is the sticky, opaque strip; only the inner scroller fades at its right edge (the fade used to make the whole bar see-through, so rows scrolling under it showed through)
   const bar = document.createElement('div'); bar.className = 'ux-jump'; const hd = document.querySelector('.header-sticky, .header'); bar.style.top = (hd ? Math.round(hd.getBoundingClientRect().height) : 52) + 'px';
-  [['顶部', null]].concat(T).forEach(([lab, t]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = lab; b.onclick = () => window.scrollTo({ top: t ? t.getBoundingClientRect().top + window.scrollY - 110 : 0, behavior: 'smooth' }); bar.appendChild(b); });
+  const inner = document.createElement('div'); inner.className = 'ux-jump-in'; bar.appendChild(inner);
+  [['顶部', null]].concat(T).forEach(([lab, t]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = lab; b.onclick = () => window.scrollTo({ top: t ? t.getBoundingClientRect().top + window.scrollY - 110 : 0, behavior: 'smooth' }); inner.appendChild(b); });
   page.insertBefore(bar, page.firstChild);
 }
 function _uxLoadingMarks() { document.querySelectorAll('#app .rk-quiet, #app .rk-notice, #app .ck-sm').forEach(e => { if (!e.dataset.uxl && /^(读取中|加载中|正在读取|正在加载|检查中)/.test(e.textContent.trim())) { e.dataset.uxl = '1'; e.classList.add('ux-loading'); } }); }
@@ -6687,7 +6697,7 @@ function clearSparklineFilters() {
 window.clearSparklineFilters = clearSparklineFilters;
 
 // Bump on every release so it's obvious which file the browser actually loaded
-const APP_BUILD = '2026.10.17-v181';
+const APP_BUILD = '2026.10.17-v183';
 function pickerFooterHTML() {
   const history = getActiveHistory();
 
@@ -8916,7 +8926,7 @@ function _clearContractFields() {
   state.leapsStrike = ''; state.leapsContracts = '';
   state.tradeStrike = ''; state.tradeContracts = ''; state.tradeExpiry = '';
   state.cspQuote = null; state.cspQuoteStatus = null; state.quoteFill = {}; state.cspManualMark = ''; state.cspManualUnd = '';
-  state.pmccLongStrike = ''; state.pmccLongExpiry = ''; state.pmccLongMark = ''; state.pmccLongCost = '';
+  state.pmccLongStrike = ''; state.pmccLongExpiry = ''; state.pmccLongMark = ''; state.pmccLongCost = ''; state.pmccBaseSym = '';
 }
 function pickStrategy(s) {
   state.strategy = s;
@@ -15922,12 +15932,21 @@ function _cspPreviewPos() {
     dte: o && o.dte != null ? o.dte : _daysTo(e), exposure: sp.kind === 'short_put' ? K * 100 * qty : 0 };
 }
 /* combo legs */
-function _pmccSchwabLeaps() {
+// v183 · every Schwab LEAPS on this ticker, the default base first (most contracts, then the highest Δ — the most stock-like, the safest base for a PMCC)
+function _pmccLeapsList() {
   const p = getPortfolio(), t = _normTicker(state.ticker);
-  if (p.source !== 'schwab' || !t) return null;
-  const L = p.positions.filter(x => x.kind === 'leaps' && x.ticker === t);
-  return L.length ? L.slice().sort((a, b) => (Number(b.qty) || 0) - (Number(a.qty) || 0))[0] : null;
+  if (p.source !== 'schwab' || !t) return [];
+  return p.positions.filter(x => x.kind === 'leaps' && x.ticker === t).sort((a, b) => (Number(b.qty) || 0) - (Number(a.qty) || 0) || Math.abs(b.delta || 0) - Math.abs(a.delta || 0) || (a.strike || 0) - (b.strike || 0));
 }
+const _pmccSym = x => x.symbol || `${x.ticker}|${x.strike}|${x.expiry}`;
+// the base the user picked (when it is still a LEAPS on this ticker), otherwise the default
+function _pmccSchwabLeaps() {
+  const L = _pmccLeapsList(); if (!L.length) return null;
+  return (state.pmccBaseSym && L.find(x => _pmccSym(x) === state.pmccBaseSym)) || L[0];
+}
+window.pmccPickBase = sym => { state.pmccBaseSym = sym; try { saveDraft(); } catch (e) {}
+  _cqApplyFill(_cqComboVals());                      // 底仓盈利 follows the chosen LEAPS (a value you typed yourself is kept)
+  const lg = document.getElementById('cq-leg-wrap'); if (lg) lg.innerHTML = _tradeLegHTML(); _cqPreviewSoon(); };
 function _ccSchwabStock() {
   const p = getPortfolio(), t = _normTicker(state.ticker);
   if (p.source !== 'schwab' || !t) return null;
@@ -16109,7 +16128,11 @@ function _tradeLegHTML() {
   const L = pm ? _pmccSchwabLeaps() : null, stk = !pm ? _ccSchwabStock() : null;
   const inp = (id, key, ph, extra = '') => `<input ${extra} id="${id}" placeholder="${ph}" value="${esc(state[key] || '')}" oninput="state.${key} = this.value; _cqManualChanged()">`;
   const leg = pm
-    ? (L ? `<div class="cq-leg"><span>底仓 LEAPS</span><b>${esc(_posLabel(L))}</b>${L.cost > 0 && L.marketValue != null ? `<span>浮盈 ${Math.round((L.marketValue - L.cost) / L.cost * 100)}%</span>` : ''}<span class="rk-quiet">Schwab</span></div>`
+    ? (L ? (() => { const all = _pmccLeapsList(), pf = x => x.cost > 0 && x.marketValue != null ? Math.round((x.marketValue - x.cost) / x.cost * 100) : null;
+        if (all.length < 2) return `<div class="cq-leg"><span>底仓 LEAPS</span><b>${esc(_posLabel(L))}</b>${pf(L) != null ? `<span>浮盈 ${pf(L)}%</span>` : ''}<span class="rk-quiet">Schwab</span></div>`;
+        // v183 · more than one LEAPS on this ticker: pick which one backs the short call
+        return `<div class="cq-leg cq-leg-pick"><span>底仓 LEAPS <span class="rk-quiet">选一张</span></span><div class="cq-base" role="radiogroup">${all.map(x => { const on = _pmccSym(x) === _pmccSym(L), v = pf(x), sym = esc(_pmccSym(x)).replace(/'/g, '&#39;');
+          return `<button type="button" role="radio" aria-checked="${on}" class="cq-bs${on ? ' on' : ''}" onclick="pmccPickBase('${sym}')"><b>${_posLabelHTML(x, true)}</b><small>${v != null ? `浮盈 <span class="${_thCls(v)}">${v > 0 ? '+' : ''}${v}%</span>` : ''}${x.delta != null ? ` · Δ ${_dInt(x.delta)}` : ''}</small></button>`; }).join('')}</div><span class="rk-quiet">Schwab</span></div>`; })()
          : `<div class="cq-leg"><span>底仓 LEAPS</span><span class="rk-quiet">Schwab 无该标的 LEAPS · 手填:</span>
              <span class="cq-manual">Strike ${inp('in-pmcc-long-strike', 'pmccLongStrike', 'K', 'inputmode="decimal"')} 到期 ${inp('in-pmcc-long-expiry', 'pmccLongExpiry', '', 'type="date"')}
              现价 ${inp('in-pmcc-long-mark', 'pmccLongMark', 'mark', 'inputmode="decimal"')} 成本 ${inp('in-pmcc-long-cost', 'pmccLongCost', 'cost', 'inputmode="decimal"')}</span></div>`)
@@ -20442,7 +20465,7 @@ function _tkViewHTML(c) {
   // ---- detail tables ----
   const optTable = r => { const body = r.O.map(x => { const i = pos.indexOf(x), q = Math.abs(Number(x.qty)) || 1, short = _isShortPos(x);
       const open = short ? (x.avg || 0) * 100 * q : (x.cost || 0), now = absMv(x), pl = _posPnl(x), plPct = open && pl != null ? pl / open * 100 : null;
-      const markPC = x.mark != null ? x.mark * 100 : now / q, dist = short ? _distPct(x) : null, e = _hrExp(x);
+      const markPC = x.mark != null ? x.mark * 100 : now / q, dist = short ? _distPct(x) : null, dL = short ? null : _distPct(x), e = _hrExp(x);   // v182 · bought options: how far the stock still has to go to the strike
       let prog = '—'; if (short) { const cp = _captured(x); prog = cp == null ? '—' : `<span class="${cp >= _tpLine() ? 'rk-t-safe' : cp < 0 ? 'rk-t-danger' : ''}">已赚 ${cp.toFixed(0)}%</span>`; }
       else if (x.kind === 'leaps') { const tg = _leapsTargetFor(x), pp = plPct != null ? plPct / tg.pct * 100 : null; prog = pp == null ? '—' : `<span class="${pp >= 100 ? 'rk-t-safe' : pp < 0 ? 'rk-t-danger' : ''}">${pp.toFixed(0)}%</span> <span class="rk-quiet">/ +${tg.pct}%</span>`; }
       let stop = '—'; if (x.kind === 'leaps') {
@@ -20453,7 +20476,7 @@ function _tkViewHTML(c) {
       return `<tr class="gl-row" role="button" tabindex="0" onclick="tvGo(${i})" onkeydown="if(event.key==='Enter')tvGo(${i})"><td><b>${_posLabelHTML(x, true)}</b></td><td><i class="tv-sw ${slvOf(x)}"></i>${esc(_KIND_LABEL[x.kind] || x.kind)}</td>
         <td>${_fmtUsd(open / q)}</td><td>${_fmtUsd(markPC)}</td><td>${_fmtUsd(open)}${short ? ' <span class="rk-quiet">收</span>' : ''}</td><td>${_fmtUsd(now)}</td>
         <td class="${pl == null ? '' : _thCls(pl)}">${pl == null ? '—' : _fmtSigned(pl)}</td><td>${_sgP(plPct)}</td><td class="${short ? _cspDeltaCls(x.delta) : ''}">${_dInt(x.delta)}</td><td>${_days(_dteOf(x))}</td>
-        <td class="${dist == null ? '' : dist < 3 ? 'rk-t-danger' : dist < 8 ? 'rk-t-alert' : 'rk-t-safe'}">${dist == null ? '—' : _pct(dist)}</td><td>${prog}</td><td>${stop}</td><td class="${dir(e.v)}">${usd(e.v)}${e.est ? '<em class="hr-est">估</em>' : ''}</td></tr>`; }).join('');
+        <td class="${dist == null ? '' : dist < 3 ? 'rk-t-danger' : dist < 8 ? 'rk-t-alert' : 'rk-t-safe'}">${dist == null ? (dL == null ? '—' : dL > 0 ? `+${dL.toFixed(1)}%` : `<span class="rk-t-safe">价内 ${(-dL).toFixed(1)}%</span>`) : _pct(dist)}</td><td>${prog}</td><td>${stop}</td><td class="${dir(e.v)}">${usd(e.v)}${e.est ? '<em class="hr-est">估</em>' : ''}</td></tr>`; }).join('');
     return `<div class="rk-table-wrap"><table class="rk-table tv-t"><thead><tr><th>合约</th><th>类型</th><th>每张开仓价</th><th>每张现价</th><th>开仓金额</th><th>市值</th><th>浮盈</th><th>浮盈 %</th><th>Δ</th><th>DTE</th><th>距行权价</th><th>进度</th><th>止损</th><th>Delta 敞口</th></tr></thead><tbody>${body}</tbody></table></div>`; };
   const stkTable = r => { const body = r.S.map(x => { const q = Number(x.qty) || 0, px = _stockPx(x), w = wRow(x.ticker), adj = w ? w.adj : null, real = px != null && adj != null ? (px - adj) * q : null, pl = _posPnl(x), e = _hrExp(x);
       return `<tr class="gl-row" role="button" tabindex="0" onclick="tvGoStock('${esc(x.ticker)}')" onkeydown="if(event.key==='Enter')tvGoStock('${esc(x.ticker)}')"><td><b>${Math.round(q)} 股</b>${(x.side || 1) < 0 ? ' <span class="rk-t-danger">空头</span>' : ''}</td>
