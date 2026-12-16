@@ -3385,6 +3385,31 @@
   td.lt-on input.lt-in { box-shadow: 0 0 0 1.5px var(--accent); }
   /* v169 · both 构成 views fit the card they sit in (container queries): columns fold away step by step, never past the border */
   .tv { container-type: inline-size; }
+  /* v185 · 盈亏驱动: diverging contribution bars from a centre zero line — gains right (green), losses left (red), biggest first */
+  #drv-block .drv-lead { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 4px 0 6px; }
+  .drv-tot { display: flex; align-items: baseline; gap: 8px; margin-right: auto; font-family: var(--mono); } .drv-tot-v { font-size: 26px; font-weight: 700; letter-spacing: -.5px; }
+  .drv-pill { display: inline-flex; align-items: baseline; gap: 6px; min-height: 36px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font: inherit; cursor: pointer; }
+  .drv-pill span { font-size: 12px; color: var(--text-dim); } .drv-pill b { font-family: var(--mono); } .drv-pill em { font-style: normal; font-family: var(--mono); font-weight: 600; }
+  .drv-pill.up { border-color: color-mix(in srgb, var(--pass) 45%, var(--border)); } .drv-pill.up em { color: var(--pass); }
+  .drv-pill.dn { border-color: color-mix(in srgb, var(--fail) 45%, var(--border)); } .drv-pill.dn em { color: var(--fail); }
+  #drv-block .drv-when { font-size: 12px; margin-bottom: 8px; }
+  .drv-list { display: flex; flex-direction: column; }
+  .drv-row { display: grid; grid-template-columns: minmax(64px, 120px) minmax(0, 1fr) minmax(76px, auto); align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 4px 6px; border: 0; border-radius: 6px; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+  .drv-row + .drv-row, .drv-sub + .drv-row { border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent); }
+  button.drv-row:hover, .drv-row.on { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+  .drv-t { font-family: var(--mono); font-weight: 600; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 5px; }
+  .drv-car { font-size: 9px; color: var(--text-faint); }
+  .drv-bar { display: grid; grid-template-columns: 1fr 1fr; height: 16px; }
+  .drv-bar > span { display: flex; height: 100%; } .drv-l { justify-content: flex-end; border-right: 1.5px solid var(--text-faint); } .drv-r { justify-content: flex-start; }
+  .drv-bar i { display: block; height: 100%; min-width: 2px; } .drv-l i { background: var(--fail); border-radius: 3px 0 0 3px; } .drv-r i { background: var(--pass); border-radius: 0 3px 3px 0; }
+  .drv-v { font-family: var(--mono); font-weight: 600; font-size: 13.5px; text-align: right; white-space: nowrap; }
+  .drv-grp .drv-t, .drv-rest .drv-t { color: var(--text-dim); font-family: inherit; font-weight: 500; } .drv-grp, .drv-rest { cursor: default; }
+  .drv-rest .drv-bar i { background: var(--text-faint); }
+  .drv-sub { margin: 0 0 6px 14px; padding-left: 10px; border-left: 2px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+  .drv-sub .drv-row { min-height: 30px; cursor: default; } .drv-sub .drv-row + .drv-row { border-top: 0; }
+  .drv-pos .drv-t { flex-direction: column; align-items: flex-start; gap: 0; font-size: 12.5px; } .drv-pos .drv-t small { font-family: inherit; font-weight: 400; font-size: 11px; color: var(--text-dim); }
+  .drv-pos .drv-bar { height: 10px; } .drv-pos .drv-v { font-size: 12.5px; }
+  @media (max-width: 560px) { .drv-row { grid-template-columns: 58px minmax(0, 1fr) auto; gap: 8px; } .drv-sub .drv-row { grid-template-columns: 96px minmax(0, 1fr) auto; } .drv-sub { margin-left: 4px; } .drv-tot-v { font-size: 22px; } .drv-pill { min-height: 32px; padding: 4px 10px; } #drv-block .rk-title-row { flex-wrap: wrap; gap: 8px; } }
   .tv-k > summary .tv-k-l, .tv-k > summary > .rk-quiet { white-space: nowrap; flex: none; }   /* v182 · 「期权」 never stacks into two lines on a narrow phone */
   .tv-head > .tv-sk { cursor: pointer; user-select: none; border-radius: 4px; transition: color .12s; } .tv-head > .tv-sk:hover, .tv-head > .tv-sk:focus-visible { color: var(--text); outline: none; }
   .tv-head > .tv-sk.on { color: var(--accent); } .tv-head .tv-ar { font-style: normal; font-size: 8px; margin-left: 3px; vertical-align: 1px; }
@@ -5914,7 +5939,7 @@ document.addEventListener('keydown', e => {
 function _uxJumpBar() {
   const page = document.querySelector('.pos-page'); if (!page || page.querySelector('.ux-jump')) return;   // v156: every screen size
   const name = t => { const c = t.cloneNode(true); c.querySelectorAll('button, .rk-presets, .gl-q, .lt-warn, .rk-quiet').forEach(e => e.remove()); return c.textContent.replace(/[?？]/g, '').trim(); };
-  const want = [[/^浮动盈亏/, '盈亏'], [/^Option Buying/, 'Buying Power'], [/^策略构成/, '策略构成'], [/^标的构成/, '标的构成'], [/^CSP/, 'CSP'], [/^Short call/, 'Short call'], [/^LEAPS/, 'LEAPS'], [/^正股/, '正股'], [/^其他/, '其他期权']], seen = new Set(), T = [];
+  const want = [[/^浮动盈亏/, '盈亏'], [/^盈亏驱动/, '驱动'], [/^Option Buying/, 'Buying Power'], [/^策略构成/, '策略构成'], [/^标的构成/, '标的构成'], [/^CSP/, 'CSP'], [/^Short call/, 'Short call'], [/^LEAPS/, 'LEAPS'], [/^正股/, '正股'], [/^其他/, '其他期权']], seen = new Set(), T = [];
   page.querySelectorAll('.rk-block-title').forEach(t => { if (!t.offsetParent) return; const n = name(t), w = want.find(([re]) => re.test(n)); if (w && !seen.has(w[1])) { seen.add(w[1]); T.push([w[1], t]); } });
   if (T.length < 2) return;
   // v182 · the outer bar is the sticky, opaque strip; only the inner scroller fades at its right edge (the fade used to make the whole bar see-through, so rows scrolling under it showed through)
@@ -6697,7 +6722,7 @@ function clearSparklineFilters() {
 window.clearSparklineFilters = clearSparklineFilters;
 
 // Bump on every release so it's obvious which file the browser actually loaded
-const APP_BUILD = '2026.10.17-v183';
+const APP_BUILD = '2026.10.17-v185';
 function pickerFooterHTML() {
   const history = getActiveHistory();
 
@@ -20098,17 +20123,19 @@ let __volTry = 0;
 const SNAPS_KEY = 'pretrade_snaps';
 let __attrDays = 30, __snapBusy = false, __snapErr = null;
 function loadSnaps() { try { const c = JSON.parse(localStorage.getItem(SNAPS_KEY) || 'null'); return c && Array.isArray(c.data) ? c : null; } catch (e) { return null; } }
-async function fetchSnaps(force) {
+async function fetchSnaps(force, days = 95) {
   if (!loadSchwabCfg() || __snapBusy) return;
-  const c = loadSnaps(); if (!force && c && Date.now() - c.at < 30 * 60000) return;
+  const c = loadSnaps(); days = Math.max(days, (c && c.days) || 95);      // v185 · never shrink: once YTD asked for a year, keep it
+  if (!force && c && Date.now() - c.at < 30 * 60000 && (c.days || 95) >= days) return;
   __snapBusy = true;
   try {
-    const r = await _wfetch('/snapshots?days=95'); const b = await r.json().catch(() => null);
-    if (r.ok && b && Array.isArray(b.snapshots)) { try { localStorage.setItem(SNAPS_KEY, JSON.stringify({ data: b.snapshots, at: Date.now() })); } catch (e) {} __snapErr = null; }
+    const r = await _wfetch('/snapshots?days=' + days); const b = await r.json().catch(() => null);
+    if (r.ok && b && Array.isArray(b.snapshots)) { try { localStorage.setItem(SNAPS_KEY, JSON.stringify({ data: b.snapshots, at: Date.now(), days })); } catch (e) {} __snapErr = null; }
     else __snapErr = r.status === 404 ? '需 Worker v8' : (b && b.message) || `HTTP ${r.status}`;
   } catch (e) { __snapErr = '网络错误'; }
   finally { __snapBusy = false; }
   const el = document.getElementById('attr-slot'); if (el) { el.innerHTML = _safe('盈亏归因', _attribInnerHTML); _fitChartText(); }
+  const dv = document.getElementById('drv-block'); if (dv) dv.outerHTML = _safe('盈亏驱动', _drvBlockHTML, '');
 }
 const ATTR_KEYS = ['theta', 'delta', 'gamma', 'vega', 'other'];
 const ATTR_LABEL = { theta: 'Theta', delta: 'Delta', gamma: 'Gamma', vega: 'Vega', other: '其他' };
@@ -20737,6 +20764,66 @@ function _pnlWaterfallRowsSVG(items, total, W) {
     <text x="${W - 4}" y="${yt + rh / 2 + 4}" text-anchor="end" class="rk-ch-lab wf-val ${total >= 0 ? 'rk-t-safe' : 'rk-t-danger'}">${esc(_fmtSigned(total))}</text></g>`;
   return `<svg class="rk-chart wf-chart wf-rows" viewBox="0 0 ${W} ${H}" role="img" aria-label="浮动盈亏构成"><line x1="${Xv(0).toFixed(1)}" x2="${Xv(0).toFixed(1)}" y1="${T}" y2="${H - 4}" class="gex-zero"/>${rows}${tot}</svg>`;
 }
+// ── v185 · 盈亏驱动: which tickers moved the account — today live (Schwab P/L Day), or 1W / 1M / 3M / YTD summed from the daily closing snapshots ──
+const DRV_RANGES = [['1d', '今日'], ['1w', '1W'], ['1m', '1M'], ['3m', '3M'], ['ytd', 'YTD']];
+let __drvRange = (() => { try { const v = localStorage.getItem('pretrade_drv_range'); return DRV_RANGES.some(r => r[0] === v) ? v : '1d'; } catch (e) { return '1d'; } })(), __drvOpen = null;
+window.drvRange = r => { __drvRange = r; __drvOpen = null; try { localStorage.setItem('pretrade_drv_range', r); } catch (e) {} if (r === 'ytd') fetchSnaps(false, 400); _drvRefresh(); };
+window.drvOpen = t => { __drvOpen = __drvOpen === t ? null : t; _drvRefresh(); };
+function _drvRefresh() { const el = document.getElementById('drv-block'); if (el) el.outerHTML = _safe('盈亏驱动', _drvBlockHTML, ''); }
+// the close the period is measured from (exclusive): a week / one / three months back, or the last close of last year
+function _drvFrom(r, last) { if (r === 'ytd') return `${+last.slice(0, 4) - 1}-12-31`; const d = new Date(last + 'T12:00:00Z');
+  if (r === '1w') d.setUTCDate(d.getUTCDate() - 7); else d.setUTCMonth(d.getUTCMonth() - (r === '3m' ? 3 : 1)); return d.toISOString().slice(0, 10); }
+// per ticker and per position: each day's P/L (Schwab's P/L Day; older snapshots: market-value change of positions held both days), summed.
+// The period total is NAV change − deposits/withdrawals (today live: Schwab's P/L Day), so what no current position explains — closed or expired positions, interest — is its own line.
+function computeDrivers(snaps, flows, pick) {
+  const key = p => `${p.s}|${p.k}|${p.K ?? ''}|${p.e ?? ''}`, T = {}; let total = 0, sum = 0, n = 0, d0 = null, d1 = null, nav0 = null, live = null;
+  for (let i = 1; i < snaps.length; i++) {
+    const s0 = snaps[i - 1], s1 = snaps[i]; if (!pick(s1, i)) continue;
+    n++; if (d0 == null) { d0 = s0.d; nav0 = s0.nav; } d1 = s1.d; if (s1.live) live = s1;
+    const m0 = new Map(s0.pos.map(p => [key(p), p])); let day = 0;
+    s1.pos.forEach(p1 => { const p0 = m0.get(key(p1));
+      const v = p1.dp != null ? p1.dp : p0 && p0.q === p1.q && p1.mv != null && p0.mv != null ? p1.mv - p0.mv : null; if (v == null || !isFinite(v)) return;
+      day += v; const t = T[p1.t] || (T[p1.t] = { t: p1.t, v: 0, pos: {} }); t.v += v; const q = t.pos[key(p1)] || (t.pos[key(p1)] = { p: p1, v: 0, last: null }); q.v += v; q.p = p1; q.last = s1.d; });
+    const flow = flows ? flows.filter(f => f.d > s0.d && f.d <= s1.d).reduce((a, f) => a + f.amt, 0) : 0, navP = s0.nav > 0 && s1.nav > 0 ? s1.nav - s0.nav - flow : null;
+    total += s1.live && s1.dpt != null ? s1.dpt : navP != null ? navP : s1.dpt != null ? s1.dpt : day; sum += day;
+  }
+  return { n, d0, d1, nav0, live, total, rest: total - sum, T: Object.values(T) };
+}
+const _drvPosLabel = p => p.k === 'stock' ? '正股' : `${p.K != null ? +p.K : ''}${p.k === 'short_put' || p.k === 'long_put' ? 'P' : 'C'}${p.e ? ` ${+p.e.slice(5, 7)}/${+p.e.slice(8, 10)}/${p.e.slice(2, 4)}` : ''}`;
+const _drvKind = { stock: '正股', leaps: 'LEAPS', short_put: 'CSP', short_call: 'Short call', long_call: '其他期权', long_put: '其他期权' };
+function _drvBlockHTML() {
+  const R = __drvRange, md = d => `${+d.slice(5, 7)}/${+d.slice(8)}`;
+  const head = `<h3 class="rk-block-title rk-title-row"><span>盈亏驱动</span><span class="rk-presets drv-rg" role="tablist">${DRV_RANGES.map(([k, l]) => `<button type="button" role="tab" aria-selected="${R === k}" class="rk-preset${R === k ? ' active' : ''}" onclick="drvRange('${k}')">${l}</button>`).join('')}</span></h3>`;
+  const wrap = body => `<section class="rk-block" id="drv-block">${head}${body}</section>`;
+  const c = loadSnaps(), series = c ? _attrSeries() : null;
+  if (!c || !series || series.length < 2) { if (!c) fetchSnaps(false, R === 'ytd' ? 400 : 95);
+    return wrap(`<div class="rk-quiet">${__snapErr ? `<span class="rk-t-alert">${esc(__snapErr)}</span>` : !c ? '读取每日快照…' : '每个交易日收盘自动记录一次, 满 2 个交易日后开始显示.'}</div>`); }
+  if (R === 'ytd' && (c.days || 95) < 400) fetchSnaps(false, 400);
+  let flows = []; try { const pf = computePerf(); flows = ((pf && pf.flows) || []).map(f => ({ d: _tsDay(f.ts), amt: f.amt || 0 })); } catch (e) {}
+  const last = series[series.length - 1].d, from = _drvFrom(R, last);
+  const D = R === '1d' ? computeDrivers(series, flows, (s, i) => i === series.length - 1) : computeDrivers(series, flows, s => s.d > from);
+  if (!D.n) return wrap(`<div class="rk-quiet">这个区间没有快照. 有记录的日期: ${md(series[0].d)} – ${md(last)}.</div>`);
+  // the period line: what it covers, and whether the snapshots reach back far enough
+  const short = R !== '1d' && D.d0 > from && series[0].d === D.d0;
+  const when = R === '1d' ? (D.live ? `<b class="at-live">实时</b> · ${md(D.d1)} · 截至 ${new Date(D.live.at).toTimeString().slice(0, 5)}` : `${md(D.d1)} · 上一个交易日收盘`) : `${md(D.d0)} 收盘 → ${md(D.d1)}${D.live ? ' (实时)' : ''} · ${D.n} 个交易日`;
+  // rows: every ticker by size of its effect, the smallest folded into one line, then what no current position explains
+  const all = D.T.filter(t => Math.abs(t.v) >= 0.5).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)), MAX = 10, top = all.slice(0, all.length > MAX + 1 ? MAX : all.length), tail = all.slice(top.length);
+  const rows = top.map(t => ({ t: t.t, v: t.v, x: t })); if (tail.length) rows.push({ t: `其他 ${tail.length} 个`, v: tail.reduce((a, t) => a + t.v, 0), grp: true });
+  if (Math.abs(D.rest) >= 1) rows.push({ t: '已平仓 / 利息', v: D.rest, rest: true });
+  const M = Math.max(1, ...rows.map(r => Math.abs(r.v))), w = v => (Math.abs(v) / M * 100).toFixed(1) + '%';
+  const best = all.filter(t => t.v > 0)[0], worst = all.filter(t => t.v < 0)[0], pct = D.nav0 > 0 ? D.total / D.nav0 * 100 : null;
+  const lead = `<div class="drv-lead"><div class="drv-tot"><span class="drv-tot-v ${_thCls(D.total)}">${_fmtSigned(D.total)}</span>${pct != null ? `<span class="${_thCls(D.total)}">${pct >= 0 ? '+' : '−'}${Math.abs(pct).toFixed(2)}%</span>` : ''}<span class="rk-quiet">${R === '1d' ? 'P/L Day' : '区间盈亏'}</span></div>
+    ${best ? `<button type="button" class="drv-pill up" onclick="drvOpen('${esc(best.t)}')"><span>最大推手</span><b>${esc(best.t)}</b><em>${_fmtSigned(best.v)}</em></button>` : ''}
+    ${worst ? `<button type="button" class="drv-pill dn" onclick="drvOpen('${esc(worst.t)}')"><span>最大拖累</span><b>${esc(worst.t)}</b><em>${_fmtSigned(worst.v)}</em></button>` : ''}</div>`;
+  const detail = x => { const P = Object.values(x.pos).filter(q => Math.abs(q.v) >= 0.5).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)), m = Math.max(1, ...P.map(q => Math.abs(q.v)));
+    return `<div class="drv-sub">${P.map(q => `<div class="drv-row drv-pos"><span class="drv-t"><b>${esc(_drvPosLabel(q.p))}</b><small>${[q.p.k === 'stock' ? '' : _drvKind[q.p.k] || '', q.last !== D.d1 ? '已平仓' : ''].filter(Boolean).join(' · ')}</small></span><span class="drv-bar"><span class="drv-l">${q.v < 0 ? `<i style="width:${(Math.abs(q.v) / m * 100).toFixed(1)}%"></i>` : ''}</span><span class="drv-r">${q.v > 0 ? `<i style="width:${(q.v / m * 100).toFixed(1)}%"></i>` : ''}</span></span><span class="drv-v ${_thCls(q.v)}">${_fmtSigned(q.v)}</span></div>`).join('')}</div>`; };
+  const body = rows.map(r => { const on = !r.grp && !r.rest && __drvOpen === r.t, cls = r.rest ? ' drv-rest' : r.grp ? ' drv-grp' : '';
+    const bar = `<span class="drv-bar"><span class="drv-l">${r.v < 0 ? `<i style="width:${w(r.v)}"></i>` : ''}</span><span class="drv-r">${r.v > 0 ? `<i style="width:${w(r.v)}"></i>` : ''}</span></span>`;
+    const inner = `<span class="drv-t">${esc(r.t)}${!r.grp && !r.rest ? `<span class="drv-car">${on ? '▾' : '▸'}</span>` : ''}</span>${bar}<span class="drv-v ${_thCls(r.v)}">${_fmtSigned(r.v)}</span>`;
+    return r.grp || r.rest ? `<div class="drv-row${cls}" title="${r.rest ? '区间盈亏 (NAV 变化 − 入金出金) 里, 不属于任何一个仓位每日盈亏的部分: 区间内平仓或到期当天的变动、利息、货币基金等' : esc(tail.map(t => `${t.t} ${_fmtSigned(t.v)}`).join(' · '))}">${inner}</div>`
+      : `<button type="button" class="drv-row${on ? ' on' : ''}" aria-expanded="${on}" onclick="drvOpen('${esc(r.t)}')">${inner}</button>${on ? detail(r.x) : ''}`; }).join('');
+  return wrap(`${lead}<div class="drv-when rk-quiet">${when}${short ? ` · <span class="rk-t-alert">快照从 ${md(series[0].d)} 开始, 更早的没有记录</span>` : ''}</div><div class="drv-list" role="list">${body}</div>`);
+}
 function _pnlBlockHTML() {
   const R = computeRisk(), c = R.c, nav = c.nav || 0, pos = c.pos, pnl = x => _posPnl(x) || 0;
   const total = pos.reduce((s, x) => s + pnl(x), 0), win = pos.filter(x => pnl(x) > 0), lose = pos.filter(x => pnl(x) < 0);
@@ -20961,7 +21048,7 @@ function renderPositionsPage() {
   const scRows = sc.map(x => {
     const q = Number(x.qty) || 0, credit = (x.avg || 0) * 100 * q, val = Math.abs(mv(x)), held = _heldSince(x);
     const sh = stk.filter(s => s.ticker === x.ticker).reduce((s, y) => s + (Number(y.qty) || 0), 0), hasLeaps = lp.some(l => l.ticker === x.ticker);
-    const cover = x.nakedQty > 0 ? '裸卖' : sh >= 100 ? '正股' : hasLeaps ? 'LEAPS (PMCC)' : x.wing ? '价差' : '—';
+    const cover = x.nakedQty > 0 ? '裸卖' : sh >= 100 ? '正股' : hasLeaps ? 'PMCC' : x.wing ? '价差' : '—';
     const w = wheel && wheel.rows ? wheel.rows.find(r => r.T === x.ticker) : null;
     const dte = _dteOf(x), life = held && dte != null ? held.days + dte : null;
     const notional = (x.strike || 0) * 100 * q, intr = x.und != null ? Math.max(0, x.und - x.strike) * 100 * q : 0;   // same columns as CSP: notional = strike × 100 × contracts
@@ -21061,7 +21148,7 @@ function renderPositionsPage() {
     </section>` : '';
   const sc0 = loadSchwabCache(), stale = sc0 && _schwabAgeMin(sc0) > SCHWAB_STALE_MIN;
   const asof = sc0 ? `<div class="pos-asof${stale ? ' stale' : ''}">Schwab 数据截至 <b>${new Date(sc0.fetchedAt).toTimeString().slice(0, 5)}</b> · ${_schwabAgeText(sc0)}${stale ? ' · 已经有点旧了, 点右上角刷新' : ''}</div>` : '';
-  $app.innerHTML = head + `<div class="rk-page pos-page">${asof}${_safe('浮动盈亏', _pnlBlockHTML)}${_safe('Option Buying Power', _roomBlockHTML, '')}${_safe('策略构成', () => comp)}${_safe('标的构成', () => _tkViewHTML(c), '')}${_safe('CSP', () => cspHTML)}${_safe('Short call', () => scHTML)}${_safe('LEAPS', () => lpHTML)}${_safe('正股', () => stHTML)}${_safe('其他期权', () => othHTML)}
+  $app.innerHTML = head + `<div class="rk-page pos-page">${asof}${_safe('浮动盈亏', _pnlBlockHTML)}${_safe('盈亏驱动', _drvBlockHTML, '')}${_safe('Option Buying Power', _roomBlockHTML, '')}${_safe('策略构成', () => comp)}${_safe('标的构成', () => _tkViewHTML(c), '')}${_safe('CSP', () => cspHTML)}${_safe('Short call', () => scHTML)}${_safe('LEAPS', () => lpHTML)}${_safe('正股', () => stHTML)}${_safe('其他期权', () => othHTML)}
     ${loadHist() ? '' : '<div class="rk-note">持有天数需要交易记录, 正在读取…</div>'}</div>`;
 }
 
