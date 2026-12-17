@@ -3408,7 +3408,11 @@
   .drv-sub { margin: 0 0 6px 14px; padding-left: 10px; border-left: 2px solid color-mix(in srgb, var(--accent) 35%, transparent); }
   .drv-sub .drv-row { min-height: 30px; cursor: default; } .drv-sub .drv-row + .drv-row { border-top: 0; }
   .drv-pos .drv-t { flex-direction: column; align-items: flex-start; gap: 0; font-size: 12.5px; } .drv-pos .drv-t small { font-family: inherit; font-weight: 400; font-size: 11px; color: var(--text-dim); }
-  .drv-pos .drv-bar { height: 10px; } .drv-pos .drv-v { font-size: 12.5px; }
+  .drv-pos .drv-bar { height: 8px; } .drv-pos .drv-v { font-size: 12.5px; font-weight: 500; }
+  /* v186 · position rows under an opened ticker: same colours, lighter hatched fill with a fine outline, thinner — never mistaken for the bold ticker bars */
+  .drv-sub .drv-r i { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--pass) 60%, transparent) 0 2px, color-mix(in srgb, var(--pass) 22%, transparent) 2px 5px); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pass) 80%, transparent); }
+  .drv-sub .drv-l i { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--fail) 60%, transparent) 0 2px, color-mix(in srgb, var(--fail) 22%, transparent) 2px 5px); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fail) 80%, transparent); }
+  .drv-sub .drv-l { border-right-style: dashed; } .drv-sub .drv-v.rk-t-safe, .drv-sub .drv-v.rk-t-danger { opacity: .9; }
   @media (max-width: 560px) { .drv-row { grid-template-columns: 58px minmax(0, 1fr) auto; gap: 8px; } .drv-sub .drv-row { grid-template-columns: 96px minmax(0, 1fr) auto; } .drv-sub { margin-left: 4px; } .drv-tot-v { font-size: 22px; } .drv-pill { min-height: 32px; padding: 4px 10px; } #drv-block .rk-title-row { flex-wrap: wrap; gap: 8px; } }
   .tv-k > summary .tv-k-l, .tv-k > summary > .rk-quiet { white-space: nowrap; flex: none; }   /* v182 · 「期权」 never stacks into two lines on a narrow phone */
   .tv-head > .tv-sk { cursor: pointer; user-select: none; border-radius: 4px; transition: color .12s; } .tv-head > .tv-sk:hover, .tv-head > .tv-sk:focus-visible { color: var(--text); outline: none; }
@@ -3473,6 +3477,10 @@
   /* v42 · progress bars with a time tick */
   .pc-prog { position: relative; } .pc-prog.t { width: 64px; }
   .pc-prog em { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--text); opacity: 0.85; }
+  /* v186 · beyond the take-profit line */
+  .pc-prog .pc-ov { position: absolute; top: 0; bottom: 0; min-width: 2px; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--pass) 100%, white 25%) 0 2px, color-mix(in srgb, var(--pass) 55%, transparent) 2px 4px); }
+  .pc-prog .pc-100 { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--text); border-radius: 1px; text-decoration: none; }
+  .pc-prog.over { border-color: color-mix(in srgb, var(--pass) 55%, var(--border)); }
   .pc-ahead { font-size: 10.5px; margin-left: 2px; }
   .pc-cell { white-space: nowrap; }
   /* v43 · refresh bar */
@@ -6722,7 +6730,7 @@ function clearSparklineFilters() {
 window.clearSparklineFilters = clearSparklineFilters;
 
 // Bump on every release so it's obvious which file the browser actually loaded
-const APP_BUILD = '2026.10.17-v185';
+const APP_BUILD = '2026.10.17-v186';
 function pickerFooterHTML() {
   const history = getActiveHistory();
 
@@ -20877,8 +20885,9 @@ function _pnlBlockHTML() {
     </section>`;
 }
 function _progBarHTML(prog, timePct, label) {
-  const p = Math.max(0, Math.min(100, prog || 0)), ahead = timePct != null ? prog - timePct : null;
-  return `<span class="pc-prog${timePct != null ? ' t' : ''}" title="${timePct != null ? `时间已过 ${timePct.toFixed(0)}%` : ''}"><i style="width:${p.toFixed(0)}%"></i>${timePct != null ? `<em style="left:${Math.max(0, Math.min(100, timePct)).toFixed(0)}%"></em>` : ''}</span> ${Math.max(0, prog).toFixed(0)}%${label ? ` <span class="${/^已赚 −|^已赚 -/.test(label) ? 'rk-t-danger' : 'rk-quiet'}">${label}</span>` : ''}${ahead != null ? ` <span class="${ahead >= 0 ? 'rk-t-safe' : 'rk-t-alert'} pc-ahead">${ahead >= 0 ? '快于' : '慢于'}时间</span>` : ''}`;
+  // v186 · past the take-profit line the bar no longer just sits full: it is scaled to the real progress, a tick marks 100% and the part beyond is its own brighter piece
+  const v = Math.max(0, prog || 0), sc = Math.max(100, Math.min(v, 300)), p = Math.min(v, sc) / sc * 100, ln = 100 / sc * 100, over = v > 100.5, ahead = timePct != null ? prog - timePct : null;
+  return `<span class="pc-prog${timePct != null ? ' t' : ''}${over ? ' over' : ''}" title="${[timePct != null ? `时间已过 ${timePct.toFixed(0)}%` : '', over ? `已超过止盈线 ${(v - 100).toFixed(0)}%` : ''].filter(Boolean).join(' · ')}"><i style="width:${(w => w < 0.05 ? '0' : w.toFixed(1))(over ? ln : p)}%"></i>${over ? `<b class="pc-ov" style="left:${ln.toFixed(1)}%;width:${(p - ln).toFixed(1)}%"></b><s class="pc-100" style="left:${ln.toFixed(1)}%"></s>` : ''}${timePct != null ? `<em style="left:${(Math.max(0, Math.min(sc, timePct)) / sc * 100).toFixed(0)}%"></em>` : ''}</span> ${Math.max(0, prog).toFixed(0)}%${label ? ` <span class="${/^已赚 −|^已赚 -/.test(label) ? 'rk-t-danger' : 'rk-quiet'}">${label}</span>` : ''}${ahead != null ? ` <span class="${ahead >= 0 ? 'rk-t-safe' : 'rk-t-alert'} pc-ahead">${ahead >= 0 ? '快于' : '慢于'}时间</span>` : ''}`;
 }
 const SHORT_TP_KEY = 'pretrade_short_tp';
 function _tpLine() { try { const v = +localStorage.getItem(SHORT_TP_KEY); return v >= 10 && v <= 95 ? v : 50; } catch (e) { return 50; } }   // your take-profit line, default 50%
