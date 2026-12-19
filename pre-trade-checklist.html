@@ -4334,6 +4334,47 @@
   @media (pointer: coarse) { .lt-pin { width: 52px; min-height: 36px; font-size: 16px; } .lt-os { font-size: 16px; } }
   .lv-al { margin-top: 4px; display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; } .lv-al-i { padding-left: 8px; border-left: 3px solid var(--text-faint); } .lv-al-i.l3 { border-left-color: var(--fail); } .lv-al-i.l2 { border-left-color: #E5793B; }
   .lv-al-i.l3 > b { color: var(--fail); } .lv-al-i.l2 > b { color: #E5793B; } .lv-ring { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 2px solid; margin: 0 4px -1px 0; } .lv-ring.r3 { border-color: var(--fail); } .lv-ring.r2 { border-color: #E5793B; }
+  /* v187 · Margin 面板 */
+  .mg { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel-2); border-left: 4px solid var(--pass); }
+  .mg.mg-warn { border-left-color: var(--rk-alert, #E5793B); } .mg.mg-bad { border-left-color: var(--fail); }
+  .mg-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .mg-t { font-weight: 600; font-size: 14px; }
+  .mg-pill { font-size: 12px; padding: 3px 9px; border-radius: 999px; font-family: var(--mono); }
+  .mg-pill.ok { color: var(--pass); background: color-mix(in srgb, var(--pass) 12%, transparent); }
+  .mg-pill.debt { color: var(--rk-alert, #E5793B); background: color-mix(in srgb, var(--rk-alert, #E5793B) 14%, transparent); }
+  .mg-safe { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 10px 0 8px; font-size: 13px; color: var(--text-dim); }
+  .mg-safe b { font-family: var(--mono); font-size: 22px; line-height: 1.1; }
+  .mg-safe.ok b { color: var(--pass); } .mg-safe.warn b { color: var(--rk-alert, #E5793B); } .mg-safe.bad b { color: var(--fail); }
+  .mg-safe-sub { flex-basis: 100%; font-size: 12px; color: var(--text-faint); }
+  .mg-bar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: color-mix(in srgb, var(--border) 45%, transparent); }
+  .mg-bar i { height: 100%; min-width: 3px; }
+  .mg-own { background: var(--pass); } .mg-debt { background: var(--rk-alert, #E5793B); }
+  .mg-leg { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 6px; font-size: 13px; }
+  .mg-leg b { font-family: var(--mono); margin-left: 4px; } .mg-leg em { font-style: normal; font-size: 11px; color: var(--text-faint); margin-left: 6px; }
+  .mg-debt-t b { color: var(--rk-alert, #E5793B); }
+  .mg-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .mg-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  .mg-tile { display: flex; flex-direction: column; gap: 3px; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); min-width: 0; }
+  .mg-tile.debt { border-color: color-mix(in srgb, var(--rk-alert, #E5793B) 55%, var(--border)); }
+  .mg-k { font-size: 12px; color: var(--text-faint); } .mg-v { font-family: var(--mono); font-size: 18px; } .mg-v small { font-size: 12px; color: var(--text-faint); font-weight: 400; }
+  .mg-tile.debt .mg-v { color: var(--rk-alert, #E5793B); }
+  .mg-s { font-size: 12px; color: var(--text-dim); overflow-wrap: anywhere; }
+  .mg-use { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--pass) 30%, transparent); overflow: hidden; margin: 2px 0; }
+  .mg-use i { display: block; height: 100%; background: var(--rk-alert, #E5793B); }
+  .mg-st { margin-top: 10px; } .mg-st > summary { cursor: pointer; font-size: 13px; color: var(--accent); padding: 4px 0; }
+  .mg-sl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; margin: 8px 0; }
+  .mg-sl label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; } .mg-sl b { font-family: var(--mono); }
+  .mg-sl input[type="range"] { width: 100%; }
+  .mg-st-v { font-size: 13px; padding: 7px 11px; border-radius: 6px; margin: 4px 0 8px; }
+  .mg-st-v.ok { color: var(--pass); background: color-mix(in srgb, var(--pass) 10%, transparent); } .mg-st-v.bad { color: var(--fail); background: color-mix(in srgb, var(--fail) 12%, transparent); }
+  .mg-st-t td:first-child, .mg-st-t th:first-child { position: sticky; left: 0; background: var(--panel-2); z-index: 1; }
+  .mg-note { margin-top: 6px; white-space: normal; line-height: 1.5; font-size: 12px !important; }
+  .mg-cfg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 10px; font-size: 12px; color: var(--text-dim); }
+  .mg-cfg input { width: 78px; margin: 0 4px; padding: 3px 6px; font-family: var(--mono); background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 4px; }
+  .mg-cfg .rk-quiet { flex-basis: 100%; white-space: normal; }
+  .mg-multi { font-size: 12px; color: var(--text-dim); margin: -2px 0 8px; } .mg-multi.bad { color: var(--fail); }
+  @media (pointer: coarse) { .mg-cfg input { font-size: 16px; } .mg-sl input[type="range"] { height: 32px; background: transparent; } .mg-sl input[type="range"]::-webkit-slider-runnable-track { height: 5px; border-radius: 3px; background: var(--panel-2); } .mg-sl input[type="range"]::-webkit-slider-thumb { margin-top: -7px; } }
+  @media (max-width: 760px) { .mg-tiles { grid-template-columns: 1fr; } .mg-sl { grid-template-columns: 1fr; } .mg-safe b { font-size: 20px; } }
 </style>
 </head>
 <body class="theme-slate">
@@ -6730,7 +6771,7 @@ function clearSparklineFilters() {
 window.clearSparklineFilters = clearSparklineFilters;
 
 // Bump on every release so it's obvious which file the browser actually loaded
-const APP_BUILD = '2026.10.17-v186';
+const APP_BUILD = '2026.12.18-v187';
 function pickerFooterHTML() {
   const history = getActiveHistory();
 
@@ -20466,6 +20507,168 @@ window.pnlJump = key => {
   els.forEach(d => { d.open = true; __tvOpen.add(d.dataset.k); d.classList.remove('flash'); void d.offsetWidth; d.classList.add('flash'); });
   els[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
+// v187 · Margin 面板 (持仓 · 自由现金下方): 自己的钱 vs 借的钱 · 每天利息 · 离追保还有多远 + 压力测试
+// Schwab standard margin rates (schwab.com/margin/rates, base last changed 12/11/2026). Tier = debit balance; the whole debit pays its tier's rate.
+const MG_BASE_DEFAULT = 10.5;
+const MG_TIERS = [[25000, 1.825], [50000, 1.325], [100000, 0.375], [250000, 0.325], [Infinity, 0.075]];
+const MG_CFG_KEY = 'pretrade_margin_cfg', MG_UI_KEY = 'pretrade_margin_ui';
+function _mgCfg() {
+  let o = {}; try { o = JSON.parse(localStorage.getItem(MG_CFG_KEY) || '{}') || {}; } catch (e) {}
+  const num = v => typeof v === 'number' && isFinite(v) && v > 0 ? v : null;
+  return { base: num(o.base) || MG_BASE_DEFAULT, override: num(o.override) };
+}
+function _mgUI() {
+  let o = {}; try { o = JSON.parse(localStorage.getItem(MG_UI_KEY) || '{}') || {}; } catch (e) {}
+  const n = (v, d, lo, hi) => typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d;
+  return { drop: n(o.drop, 20, 0, 50), rate: n(o.rate, 50, 20, 90), open: !!o.open };
+}
+function _mgSaveUI(p) { try { localStorage.setItem(MG_UI_KEY, JSON.stringify(Object.assign(_mgUI(), p))); } catch (e) {} }
+function _mgRate(debit) {
+  const c = _mgCfg(); if (c.override) return { rate: c.override, src: '你填的实际利率' };
+  const sp = (MG_TIERS.find(([hi]) => debit < hi) || MG_TIERS[MG_TIERS.length - 1])[1];
+  return { rate: c.base + sp, src: `Schwab 基准 ${c.base.toFixed(2)}% + ${sp}%（按借款金额分档）` };
+}
+// Everything comes from Schwab's own balance fields; nothing here is derived from NAV
+function _mgData(c) {
+  if (!c || !c.isSchwab || !c.bal) return null;
+  const pk = k => _balPick(c.bal, k), pf = c.p || {};
+  const mb = pk(['marginBalance']), cb = pk(['cashBalance']);
+  const eq = pk(['equity']), mreq = pk(['maintenanceRequirement']);
+  const margin = mb != null || mreq != null;
+  const debit = mb != null ? Math.max(0, -mb) : cb != null ? Math.max(0, -cb) : 0;
+  const pure = Math.max(0, Number(pf.cash) || 0) + Math.max(0, Number(pf.swvxx) || 0);
+  // long marginable value: Schwab's field when present, otherwise the long stock in the book (options are paid in full, not marginable)
+  const lmvStk = (c.pos || []).filter(x => x.kind === 'stock' && (x.side || 1) > 0).reduce((s, x) => s + Math.abs(x.marketValue || 0), 0);
+  const lmv = pk(['longMarginValue', 'longMarketValue']) ?? (lmvStk > 0 ? lmvStk : null);
+  const bp = pk(['buyingPowerNonMarginableTrade', 'optionBuyingPower', 'availableFundsNonMarginableTrade']);
+  const eqp = _equityPct() ?? (eq != null && lmv > 0 ? eq / lmv * 100 : null);
+  const ai = pk(['accruedInterest']);
+  const call = Math.max(pk(['maintenanceCall']) || 0, pk(['regTCall']) || 0), inCall = !!pf.isInCall || call > 0;
+  // Per account (a summed balance hides one account borrowing while another holds cash): each account's own debit, own tier, own excess
+  const raw = (((_schwabUsable() || {}).data) || {}).balancesRaw || [];
+  const accts = raw.map(b => { const m = typeof b.marginBalance === 'number' ? b.marginBalance : null, cbb = typeof b.cashBalance === 'number' ? b.cashBalance : null;
+    const db = m != null ? Math.max(0, -m) : cbb != null ? Math.max(0, -cbb) : 0, e = typeof b.equity === 'number' ? b.equity : null, mr = typeof b.maintenanceRequirement === 'number' ? b.maintenanceRequirement : null;
+    return { debit: db, excess: e != null && mr != null && (m != null || mr > 0) ? e - mr : null }; });
+  const marginAccts = accts.filter(a => a.excess != null);
+  const debitPA = accts.length ? accts.reduce((s, a) => s + a.debit, 0) : debit;
+  // Schwab charges nothing under $100 of debit; a CSP's margin hold is not a loan, so only a negative margin balance costs interest
+  let daily = 0; const R = _mgRate(debitPA);
+  (accts.length ? accts : [{ debit }]).forEach(a => { if (a.debit >= 100) daily += a.debit * _mgRate(a.debit).rate / 100 / 360; });
+  const charged = daily > 0, minExcess = marginAccts.length ? Math.min(...marginAccts.map(a => a.excess)) : null;
+  return { margin, mb, debit: debitPA, pure, eq, mreq, lmv, bp, eqp, ai: ai != null && ai < 0 ? -ai : null, call, inCall,
+    excess: eq != null && mreq != null ? eq - mreq : null, minExcess, nMargin: marginAccts.length,
+    charged, rate: R.rate, rateSrc: R.src, big: debitPA >= 500000, daily, monthly: daily * 30 };
+}
+// Schwab-style short put requirement: option value + max(20% of underlying − OTM amount, 10% of strike); k scales the % when the broker raises requirements
+function _mgPutReq(x, S, k) {
+  const q = Math.abs(Number(x.qty) || 0), K = x.strike, m = _optModel(x); if (!q || K == null || !(S > 0)) return 0;
+  let prem = Math.max(0, K - S);
+  if (m) { const g = bsGreeks(S, m.K, m.T, m.sigma, m.type, BS_RATE, m.q); if (g && isFinite(g.price)) prem = g.price; }
+  return (prem + Math.max(0.2 * k * S - Math.max(0, S - K), 0.1 * k * K)) * 100 * q;
+}
+// One scenario: the market falls `drop` (0.2 = 20%), every position moves by its own beta (same engine as 风险 · 历史情景);
+// `rate` = the broker's new maintenance % on stock (null = today's). Equity moves by the book's P&L; the debit doesn't move.
+function _mgStress(c, D, drop, rate) {
+  const mv = t => { const b = (_betaInfo(t) || {}).beta; return Math.max(-0.95, -drop * (typeof b === 'number' && isFinite(b) ? b : 1)); };
+  const res = _shockBook(c, mv);
+  // Long options are paid in full and not marginable: Schwab leaves them out of Margin Equity, so their P&L can't move the excess
+  const longOpt = x => x.kind !== 'stock' && !_isShortPos(x);
+  let dLong = 0, dEq = 0; res.per.forEach(({ x, v }) => { if (x.kind === 'stock' && (x.side || 1) > 0) dLong += v; if (!longOpt(x)) dEq += v; });
+  const puts = (c.pos || []).filter(x => x.kind === 'short_put');
+  const S0 = x => { const m = _optModel(x); return m ? m.S : (x.und || x.underlyingPrice || x.strike); };
+  const pr0 = puts.reduce((s, x) => s + _mgPutReq(x, S0(x), 1), 0);
+  // Stock rate r0 is floored at 25% (Reg T minimum): when our put formula overshoots Schwab's (broad ETFs use 15%), the stock share can't collapse to ~0
+  // and blow the hike factor up. What the model can't explain stays as a constant, so a 0% drop reproduces Schwab's number exactly.
+  const lmv = D.lmv > 0 ? D.lmv : 0, mreq = D.mreq || 0;
+  const r0 = lmv > 0 ? Math.min(1, Math.max(0.25, (mreq - pr0) / lmv)) : 0.25;
+  const other = mreq - pr0 - lmv * r0;
+  const r = rate != null ? Math.max(r0, rate / 100) : r0, k = r / r0;
+  const lmv1 = Math.max(0, lmv + dLong);
+  const pr1 = puts.reduce((s, x) => s + _mgPutReq(x, S0(x) * (1 + mv(x.ticker)), k), 0);
+  const eq1 = (D.eq || 0) + dEq, mreq1 = Math.max(0, lmv1 * r + pr1 + other);
+  return { eq1, mreq1, excess1: eq1 - mreq1, pnl: res.pnl, dEq, r0, r, eqp1: lmv1 > 0 ? eq1 / lmv1 * 100 : null };
+}
+// How far can the market fall before excess hits 0? (bisection; > 90% = never in practice)
+function _mgBreak(c, D, rate) {
+  if (D.excess == null || D.eq == null) return null;
+  if (_mgStress(c, D, 0, rate).excess1 <= 0) return 0;
+  // scan in 5% steps for the first drop that breaks (long puts / inverse ETFs make it non-monotonic), then bisect inside that step
+  let lo = 0, hi = null; for (let d = 0.05; d <= 0.9001; d += 0.05) { if (_mgStress(c, D, d, rate).excess1 <= 0) { hi = d; break; } lo = d; }
+  if (hi == null) return Infinity;
+  for (let i = 0; i < 16; i++) { const m = (lo + hi) / 2; if (_mgStress(c, D, m, rate).excess1 > 0) lo = m; else hi = m; }
+  return lo;
+}
+const _mgLvl = d => d == null ? '' : d >= 0.3 ? 'ok' : d >= 0.15 ? 'warn' : 'bad';
+const _mgDropTxt = d => d == null ? '—' : d === Infinity ? '> 90%' : (d * 100).toFixed(d < 0.1 ? 1 : 0) + '%';
+let __mgC = null;
+function _mgResHTML(c, D, ui) {
+  const S = _mgStress(c, D, ui.drop / 100, ui.rate), call = S.excess1 <= 0;
+  const usd = v => v == null ? '—' : (v < 0 ? '−' : '') + _fmtUsd(Math.abs(v));
+  const row = (l, a, b, cls = '') => `<tr><td>${l}</td><td>${a}</td><td class="${cls}">${b}</td></tr>`;
+  return `<div class="mg-st-v ${call ? 'bad' : 'ok'}">大盘跌 ${ui.drop}%、维持率 ${Math.round(S.r * 100)}% → ${call ? `<b>会触发 Margin Call</b> · 还差 ${usd(-S.excess1)}` : `<b>不会触发 Margin Call</b> · 还剩安全垫 ${usd(S.excess1)}`}</div>
+    <div class="rk-table-wrap"><table class="rk-table mg-st-t"><thead><tr><th></th><th>现在</th><th>压力后</th></tr></thead><tbody>
+      ${row('Margin Equity', usd(D.eq), usd(S.eq1), S.eq1 < D.eq ? 'rk-t-danger' : '')}
+      ${row('维持保证金', usd(D.mreq), usd(S.mreq1), S.mreq1 > D.mreq ? 'rk-t-danger' : '')}
+      ${row('安全垫', usd(D.excess), usd(S.excess1), call ? 'rk-t-danger' : S.excess1 < D.excess * 0.5 ? 'rk-t-alert' : 'rk-t-safe')}
+      ${row('持仓盈亏', '', `<span class="${_thCls(S.pnl)}">${_fmtSigned(S.pnl)}</span>`)}
+    </tbody></table></div>
+    <div class="rk-quiet mg-note">股票按各自 beta 跟大盘跌，期权按模型重新定价（和「风险 · 历史情景」同一套）。买入的期权（LEAPS 等）全额付款、不能融资，Schwab 不算进 Margin Equity，所以它们的涨跌不影响安全垫（上面「持仓盈亏」里有 ${_fmtSigned(S.pnl - S.dEq)} 来自它们）。股票维持率按约 ${(S.r0 * 100).toFixed(1)}% 估（最低按 25%）；卖 Put 按 Schwab 裸卖规则（期权价 + 标的 20% − 价外额，至少行权价 10%）在跌后价格重算，维持率上调时同比放大。杠杆 ETF、裸卖 Call 的特殊要求没有单独建模。</div>`;
+}
+function _mgCardHTML(c) {
+  const D = _mgData(c); if (!D) return '';
+  __mgC = c;
+  const usd = v => v == null ? '—' : (v < 0 ? '−' : '') + _fmtUsd(Math.abs(v)), money2 = v => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (!D.margin) return `<div class="mg" id="mg-card"><div class="mg-hd"><span class="mg-t">融资 · Margin</span><span class="mg-pill ok">现金账户 · 不能借钱</span></div></div>`;
+  const ui = _mgUI(), canStress = D.excess != null, d0 = canStress ? _mgBreak(c, D, null) : null, d1 = canStress ? _mgBreak(c, D, ui.rate) : null;
+  const lvl = D.inCall || (D.minExcess != null && D.minExcess <= 0) ? 'bad' : _mgLvl(d1);
+  const tot = D.pure + D.debit, wp = tot > 0 ? D.pure / tot * 100 : 0, wd = tot > 0 ? D.debit / tot * 100 : 0;
+  const used = D.eq > 0 && D.mreq != null ? Math.min(100, Math.max(0, D.mreq / D.eq * 100)) : null;
+  const exPct = D.eq > 0 && D.excess != null ? D.excess / D.eq * 100 : null;
+  const pill = D.inCall ? `⚠ 追保中${D.call > 0 ? ' ' + _fmtUsd(D.call) : ''}` : D.debit >= 1 ? `正在借 ${_fmtUsd(D.debit)}` : '没有借钱';
+  return `<div class="mg mg-${lvl}" id="mg-card">
+    <div class="mg-hd"><span class="mg-t">融资 · Margin</span><span class="mg-pill ${D.inCall || D.debit >= 1 ? 'debt' : 'ok'}">${pill}</span></div>
+    ${canStress ? `<div class="mg-safe ${lvl}"><span>离 Margin Call：大盘还能跌</span><b>${_mgDropTxt(d1)}</b><span class="mg-safe-sub">维持率升到 ${ui.rate}% 时 · 维持率不变时 ${_mgDropTxt(d0)}${D.debit < 1 ? ' · 没借钱也会被追保：卖 Put 占用保证金' : ''}</span></div>` : `<div class="mg-safe"><span class="rk-quiet">Schwab 没有给 Margin Equity / 维持保证金，算不了离追保多远</span></div>`}
+    ${D.nMargin > 1 ? `<div class="mg-multi ${D.minExcess != null && D.minExcess <= 0 ? 'bad' : ''}">${D.nMargin} 个保证金账户：下面按合计估算；利息按每个账户各自的借款和档位算${D.minExcess != null ? ` · 最紧的一个账户安全垫 ${D.minExcess < 0 ? '−' : ''}${_fmtUsd(Math.abs(D.minExcess))}` : ''}</div>` : ''}
+    <div class="mg-cash">
+      <div class="mg-bar">${wp > 0 ? `<i class="mg-own" style="width:${wp.toFixed(2)}%"></i>` : ''}${wd > 0 ? `<i class="mg-debt" style="width:${wd.toFixed(2)}%"></i>` : ''}</div>
+      <div class="mg-leg"><span><i class="mg-sw mg-own"></i>自己的现金 <b>${_fmtUsd(D.pure)}</b><em>现金 + SWVXX</em></span><span class="${D.debit >= 1 ? 'mg-debt-t' : ''}"><i class="mg-sw mg-debt"></i>借来的钱 <b>${_fmtUsd(D.debit)}</b><em>Margin Debit</em></span></div>
+    </div>
+    <div class="mg-tiles">
+      <div class="mg-tile ${D.charged ? 'debt' : ''}"><span class="mg-k">每天利息</span><b class="mg-v">${money2(D.daily)} <small>/ 天</small></b>
+        <span class="mg-s">${D.charged ? `估算 · ${money2(D.monthly)} / 月 · 年化 ${D.rate.toFixed(3)}%${D.big ? '（$50 万以上 Schwab 另议，请问 Schwab）' : ''}` : '没有借款，不产生利息（卖 Put 占用的保证金不是借款）'}${D.charged && D.ai ? ` · 本月已计 ${money2(D.ai)}` : ''}</span></div>
+      <div class="mg-tile"><span class="mg-k">安全垫 (Maintenance Excess)</span><b class="mg-v ${D.excess != null && D.excess <= 0 ? 'rk-t-danger' : ''}">${usd(D.excess)}</b>
+        ${used != null ? `<div class="mg-use"><i style="width:${used.toFixed(2)}%"></i></div>` : ''}
+        <span class="mg-s">维持保证金 ${usd(D.mreq)} / Margin Equity ${usd(D.eq)}${exPct != null ? ` · 安全垫占 ${exPct.toFixed(0)}%` : ''}${D.eqp != null ? ` · Equity ${D.eqp.toFixed(1)}%` : ''}</span></div>
+      <div class="mg-tile"><span class="mg-k">期权购买力 (Option Buying Power)</span><b class="mg-v">${usd(D.bp)}</b>
+        <span class="mg-s">买单腿期权（如 LEAPS Call）的理论上限，用到借款时会产生利息</span></div>
+    </div>
+    <details class="mg-st"${ui.open ? ' open' : ''} ontoggle="_mgSaveUI({ open: this.open })"><summary>${canStress ? '压力测试：大跌 + 券商提高维持率' : '利率设置'}</summary>
+      ${canStress ? `<div class="mg-sl"><label>大盘跌 <b id="mg-drop-v">${ui.drop}%</b><input type="range" min="0" max="50" step="1" value="${ui.drop}" oninput="mgSlide('drop', this.value)" onchange="this.blur()"></label>
+        <label>维持率升到 <b id="mg-rate-v">${ui.rate}%</b><input type="range" min="20" max="90" step="1" value="${ui.rate}" oninput="mgSlide('rate', this.value)" onchange="this.blur()"></label></div>
+      <div id="mg-res">${_mgResHTML(c, D, ui)}</div>` : ''}
+      <div class="mg-cfg"><span>利率：${esc(D.rateSrc)}</span>
+        <label>基准 <input inputmode="decimal" value="${_mgCfg().base}" onchange="mgCfgSet('base', this.value)">%</label>
+        <label>我的实际利率 <input inputmode="decimal" placeholder="不填按档位" value="${_mgCfg().override || ''}" onchange="mgCfgSet('override', this.value)">%</label>
+        <span class="rk-quiet">按 360 天一年、每天计息（Schwab 的算法）；月 = 30 天。</span></div>
+    </details>
+  </div>`;
+}
+window.mgSlide = function (k, v) {
+  const n = Number(v); if (!isFinite(n)) return;
+  _mgSaveUI({ [k]: n }); const ui = _mgUI(), c = __mgC, D = _mgData(c); if (!D || D.excess == null) return;
+  const lab = document.getElementById(k === 'drop' ? 'mg-drop-v' : 'mg-rate-v'); if (lab) lab.textContent = n + '%';
+  const res = document.getElementById('mg-res'); if (res) res.innerHTML = _mgResHTML(c, D, ui);
+  if (k === 'rate') {   // the headline follows the chosen maintenance %
+    const card = document.getElementById('mg-card'), d1 = _mgBreak(c, D, ui.rate), d0 = _mgBreak(c, D, null), lvl = D.inCall || (D.minExcess != null && D.minExcess <= 0) ? 'bad' : _mgLvl(d1);
+    if (card) { card.className = `mg mg-${lvl}`; const sf = card.querySelector('.mg-safe'); if (sf) { sf.className = `mg-safe ${lvl}`; sf.querySelector('b').textContent = _mgDropTxt(d1); sf.querySelector('.mg-safe-sub').textContent = `维持率升到 ${ui.rate}% 时 · 维持率不变时 ${_mgDropTxt(d0)}${D.debit < 1 ? ' · 没借钱也会被追保：卖 Put 占用保证金' : ''}`; } }
+  }
+};
+window.mgCfgSet = function (k, v) {
+  let o = {}; try { o = JSON.parse(localStorage.getItem(MG_CFG_KEY) || '{}') || {}; } catch (e) {}
+  const n = parseFloat(String(v).replace('%', '').replace(',', '.').trim()); if (isFinite(n) && n > 0 && n < 50) o[k] = n; else delete o[k];
+  try { localStorage.setItem(MG_CFG_KEY, JSON.stringify(o)); } catch (e) {}
+  const card = document.getElementById('mg-card'); if (card && __mgC) card.outerHTML = _mgCardHTML(__mgC);
+};
 function _tkViewHTML(c) {
   const pos = c.pos || [], nav = c.nav || 0; if (!pos.length) return '';
   const pf = getPortfolio(), wheel = (() => { try { return computeWheel(); } catch (e) { return null; } })();
@@ -20533,7 +20736,7 @@ function _tkViewHTML(c) {
   return `<section class="rk-block tv" id="tv">
     <h3 class="rk-block-title rk-title-row"><span>标的构成 · NAV ${_fmtUsd(nav)}</span><span class="rk-presets">${SORTS.map(([k, l]) => `<button class="rk-preset${__tvSort === k ? ' active' : ''}" onclick="tvSort('${k}')">${l}</button>`).join('')}</span></h3>
     <div class="rk-legend">${TV_SLV.map(([l, c]) => `<span><i class="tv-sw ${c}"></i>${l}</span>`).join('')}<span><i class="tv-sw pc-free"></i>自由现金</span><span class="tv-lg-pl"><i class="tv-sw tv-gain"></i>浮盈 <i class="tv-sw tv-loss"></i>浮亏</span></div>
-    ${head}${tkRows}${freeRow}
+    ${head}${tkRows}${freeRow}${_safe('Margin', () => _mgCardHTML(c), '')}
   </section>`;
 }
 // v167 · net dollar delta (delta-adjusted exposure): stock = shares × price, options = Δ × 100 × qty × price (CSP counts by its Δ, not the full notional — that worst case lives in Buying Power)
